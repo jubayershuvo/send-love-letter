@@ -11,12 +11,14 @@ import { createClient } from "@/lib/supabase/client";
 
 interface KeypadLockProps {
   onUnlock: () => void;
+  /** Demo mode: any code unlocks. */
+  anyCode?: boolean;
 }
 
 const KEY_BASE =
   "h-14 rounded-2xl bg-white/75 hover:bg-white/95 border border-pink-100/80 text-pink-900 text-2xl font-hangyaboly shadow-sm hover:shadow-md transition-all flex items-center justify-center pt-1";
 
-export default function KeypadLock({ onUnlock }: KeypadLockProps) {
+export default function KeypadLock({ onUnlock, anyCode = false }: KeypadLockProps) {
   const { passcode } = config;
   const surprise = useSurprise();
   const code = passcode.code || "1024";
@@ -46,7 +48,7 @@ export default function KeypadLock({ onUnlock }: KeypadLockProps) {
         });
         ok = data === true;
       } else {
-        ok = value === code;
+        ok = anyCode || value === code;
       }
       if (ok) {
         fireConfetti.unlock();
@@ -56,7 +58,7 @@ export default function KeypadLock({ onUnlock }: KeypadLockProps) {
         setTimeout(() => setInput(""), 900);
       }
     },
-    [code, onUnlock, surprise],
+    [anyCode, code, onUnlock, surprise],
   );
 
   const press = useCallback(

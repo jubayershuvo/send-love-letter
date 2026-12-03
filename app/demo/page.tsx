@@ -1,5 +1,6 @@
 import LoveApp from "@/components/LoveApp";
 
 export default function DemoPage() {
-  return <LoveApp />;
+  // Demo: any code unlocks the lock screen.
+  return <LoveApp anyCode />;
 }

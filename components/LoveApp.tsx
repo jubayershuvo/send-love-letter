@@ -39,7 +39,7 @@ function readInitialScreen(storageKey: string, allowHash: boolean): Screen {
   return "lock";
 }
 
-export default function LoveApp() {
+export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {}) {
   const surprise = useSurprise();
   // Each shared surprise keeps its own "unlocked" state.
   const storageKey = surprise ? `${STORAGE_KEY}:${surprise.username}/${surprise.slug}` : STORAGE_KEY;
@@ -261,7 +261,7 @@ export default function LoveApp() {
             transition={{ duration: 0.4 }}
             className="w-full"
           >
-            <KeypadLock onUnlock={handleUnlock} />
+            <KeypadLock onUnlock={handleUnlock} anyCode={anyCode} />
           </motion.div>
         )}
 
