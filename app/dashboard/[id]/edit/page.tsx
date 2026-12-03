@@ -17,7 +17,7 @@ export default async function EditSurprise({ params }: { params: Promise<{ id: s
 
   const { data: row } = await supabase
     .from("surprises")
-    .select("id, slug, recipient_name, sender_name, passcode, receiver_gender, hint, letter_text, sender_photo, receiver_photo")
+    .select("id, slug, recipient_name, sender_name, passcode, receiver_gender, hint, letter_text, sender_photo, receiver_photo, extras")
     .eq("id", id)
     .maybeSingle();
   if (!row) notFound();

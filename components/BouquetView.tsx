@@ -4,8 +4,9 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Sparkles, X } from "lucide-react";
 import NavArrow from "./NavArrow";
-import { config } from "@/data/config";
+import { config, BouquetNote } from "@/data/config";
 import { fireConfetti } from "@/lib/utils";
+import { useSurprise } from "@/lib/surprise-context";
 
 interface BouquetViewProps {
   onBack: () => void;
@@ -28,8 +29,16 @@ const ARROW_RIGHT =
   "fixed top-3 right-3 sm:top-4 sm:right-4 lg:top-1/2 lg:-translate-y-1/2 lg:right-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
 
 export default function BouquetView({ onBack, onNext }: BouquetViewProps) {
+  const surprise = useSurprise();
   const bouquet = config.bouquet;
-  const notes = bouquet.notes;
+  // Custom flowers (line + photo each) fall back to the default note when a field is empty.
+  const notes: (BouquetNote & { photo?: string | null })[] = surprise?.flowers
+    ? bouquet.notes.map((def, i) => ({
+        ...def,
+        text: surprise.flowers?.[i]?.text?.trim() || def.text,
+        photo: surprise.flowers?.[i]?.photo ?? null,
+      }))
+    : bouquet.notes;
 
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [opened, setOpened] = useState<number[]>([]);
@@ -49,6 +58,7 @@ export default function BouquetView({ onBack, onNext }: BouquetViewProps) {
   const allOpened = notes.length > 0 && opened.length === notes.length;
   const activeNote = activeIndex !== null ? notes[activeIndex] : null;
   const sticker = activeNote?.sticker ?? null;
+  const photo = (activeNote as { photo?: string | null } | null)?.photo ?? null;
 
   return (
     <div className="relative z-10 h-screen max-h-screen flex flex-col items-center justify-between p-2 sm:p-4 pb-14 sm:pb-16 overflow-hidden">
@@ -172,7 +182,23 @@ export default function BouquetView({ onBack, onNext }: BouquetViewProps) {
                 <X className="w-4 h-4" />
               </button>
 
-              {sticker ? (
+              {photo ? (
+                <div className="flex justify-center items-center mb-3 pt-1">
+                  <motion.div
+                    initial={{ scale: 0.85, opacity: 0, rotate: -4 }}
+                    animate={{ scale: 1, opacity: 1, rotate: -2 }}
+                    transition={{ type: "spring", damping: 22, stiffness: 280 }}
+                    className="bg-white p-1.5 pb-5 rounded-lg border border-pink-100 shadow-lg"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo}
+                      alt="Memory"
+                      className="h-40 sm:h-48 w-auto max-w-[75vw] rounded object-cover select-none pointer-events-none"
+                    />
+                  </motion.div>
+                </div>
+              ) : sticker ? (
                 <div className="flex justify-center items-center mb-3 pt-1">
                   <motion.img
                     initial={{ scale: 0.82, opacity: 0, y: -8 }}

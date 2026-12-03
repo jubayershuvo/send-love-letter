@@ -91,5 +91,44 @@ create policy "photos update own" on storage.objects for update to authenticated
 create policy "photos delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and (storage.foldername(name))[1] = auth.uid()::text);
 
+
+-- =====================================================================
+-- Custom flowers (6 photos + lines), custom songs, initial audio
+-- (safe to re-run)
+-- =====================================================================
+alter table public.surprises add column if not exists extras jsonb;
+alter table public.surprises drop constraint if exists surprises_extras_size;
+alter table public.surprises add constraint surprises_extras_size
+  check (extras is null or octet_length(extras::text) <= 400000);
+
+-- Public read of the custom data (it contains no passcode)
+create or replace function public.get_public_surprise_extras(p_username text, p_slug text)
+returns jsonb
+language sql stable security definer set search_path = public as $$
+  select s.extras
+  from public.surprises s
+  join public.profiles p on p.id = s.owner_id
+  where p.username = lower(p_username) and s.slug = lower(p_slug)
+  limit 1;
+$$;
+grant execute on function public.get_public_surprise_extras(text, text) to anon, authenticated;
+
+-- Audio storage (songs + initial audio), max 20 MB per file
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('audio', 'audio', true, 20971520)
+on conflict (id) do update set file_size_limit = 20971520;
+
+drop policy if exists "audio public read" on storage.objects;
+drop policy if exists "audio upload own" on storage.objects;
+drop policy if exists "audio update own" on storage.objects;
+drop policy if exists "audio delete own" on storage.objects;
+create policy "audio public read" on storage.objects for select using (bucket_id = 'audio');
+create policy "audio upload own" on storage.objects for insert to authenticated
+  with check (bucket_id = 'audio' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "audio update own" on storage.objects for update to authenticated
+  using (bucket_id = 'audio' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "audio delete own" on storage.objects for delete to authenticated
+  using (bucket_id = 'audio' and (storage.foldername(name))[1] = auth.uid()::text);
+
 -- Refresh the API schema cache
 notify pgrst, 'reload schema';

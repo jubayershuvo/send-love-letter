@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import LoveApp from "@/components/LoveApp";
 import { SurpriseProvider, SurpriseData } from "@/lib/surprise-context";
 import { createClient } from "@/lib/supabase/server";
+import { normalizeExtras } from "@/lib/extras";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +24,12 @@ async function load(username: string, slug: string): Promise<SurpriseData | null
   const receiverPhoto = row.receiver_photo || defaultPhoto(receiverGender);
   // Female photo on the left, male on the right. Same gender: sender on the left.
   const swap = senderGender === "male" && receiverGender === "female";
+  // Custom flowers / songs. If the SQL migration was not run yet this simply returns nothing.
+  const { data: extrasRaw } = await supabase.rpc("get_public_surprise_extras", {
+    p_username: username,
+    p_slug: slug,
+  });
+  const extras = normalizeExtras(extrasRaw);
   const paragraphs = row.letter_text
     ? String(row.letter_text).split(/\n\s*\n/).map((t: string) => t.trim()).filter(Boolean)
     : null;
@@ -38,6 +45,9 @@ async function load(username: string, slug: string): Promise<SurpriseData | null
     letterParagraphs: paragraphs && paragraphs.length ? paragraphs : null,
     senderGender,
     receiverGender,
+    flowers: extras?.flowers && extras.flowers.length ? extras.flowers : null,
+    bgSongUrl: extras?.bgSong?.url ?? null,
+    tracks: extras?.tracks && extras.tracks.length ? extras.tracks : null,
   };
 }
 

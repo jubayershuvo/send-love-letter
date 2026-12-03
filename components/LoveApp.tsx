@@ -15,8 +15,6 @@ import { useSurprise } from "@/lib/surprise-context";
 
 type Phase = "initial" | "playlist";
 
-const baseTracks: Track[] = config.playlist.tracks;
-
 /** Resolve the first screen from the URL hash or the last visited screen. */
 const enabled = config.settings.enabledSurprises;
 const prevStep = (current: Screen): Screen => {
@@ -47,6 +45,23 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
   const [screen, setScreen] = useState<Screen>("lock");
   const [phase, setPhase] = useState<Phase>("initial");
   const [trackIndex, setTrackIndex] = useState(config.playlist.defaultTrackIndex || 0);
+
+  // Custom songs of this surprise, or the default playlist.
+  const baseTracks: Track[] = useMemo(
+    () =>
+      surprise?.tracks?.length
+        ? surprise.tracks.map((t) => ({
+            id: t.id,
+            title: t.title,
+            artist: t.artist,
+            audioUrl: t.audioUrl,
+            albumCover: t.cover ?? "",
+            lyrics: t.lyrics,
+          }))
+        : config.playlist.tracks,
+    [surprise],
+  );
+  const bgSongUrl = surprise?.bgSongUrl || config.playlist.backgroundSong;
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -62,6 +77,8 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
     let cancelled = false;
     baseTracks.forEach(async (t) => {
       if (t.lyrics && t.lyrics.length) return;
+      // Only the bundled default songs have a lyrics file in /public/lyrics
+      if (!config.playlist.tracks.some((d) => d.id === t.id)) return;
       try {
         const res = await fetch(`/lyrics/${t.id}.json`);
         if (!res.ok) return;
@@ -76,7 +93,7 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [baseTracks]);
 
   const tracks: Track[] = useMemo(
     () =>
@@ -84,7 +101,7 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
         ...t,
         lyrics: t.lyrics && t.lyrics.length ? t.lyrics : lyricsById[t.id] ?? [],
       })),
-    [lyricsById]
+    [baseTracks, lyricsById]
   );
 
   const currentTrack = tracks[trackIndex] ?? tracks[0];
@@ -222,7 +239,7 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
       {/* Background song (before a track is chosen) */}
       <audio
         ref={bgAudioRef}
-        src={config.playlist.backgroundSong}
+        src={bgSongUrl}
         loop
         preload="auto"
         onPlay={() => phase === "initial" && setIsPlaying(true)}
