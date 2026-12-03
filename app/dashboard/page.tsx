@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import UsernameForm from "@/components/platform/UsernameForm";
+import SignOutButton from "@/components/platform/SignOutButton";
+import SurpriseList, { SurpriseRow } from "@/components/platform/SurpriseList";
+import { BTN, CARD } from "@/components/platform/ui";
+
+export const dynamic = "force-dynamic";
+
+export default async function Dashboard() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: profile } = await supabase.from("profiles").select("username, gender").eq("id", user.id).maybeSingle();
+  if (!profile || !profile.gender) return <UsernameForm userId={user.id} existingUsername={profile?.username} />;
+
+  const { data: rows } = await supabase
+    .from("surprises")
+    .select("id, slug, recipient_name, passcode")
+    .order("created_at", { ascending: false });
+
+  return (
+    <main className="min-h-screen flex items-start justify-center p-4 pt-10">
+      <div className={CARD}>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-bold text-pink-800">My Surprises</h1>
+            <p className="text-sm text-pink-500">@{profile.username}</p>
+          </div>
+          <SignOutButton />
+        </div>
+
+        <div className="my-5">
+          <Link href="/dashboard/new" className={BTN}>
+            + New surprise
+          </Link>
+        </div>
+
+        <SurpriseList username={profile.username} rows={(rows ?? []) as SurpriseRow[]} />
+      </div>
+    </main>
+  );
+}

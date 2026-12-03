@@ -1,0 +1,200 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ------------------------------------------------------------------ */
+/* Local fonts (files live in /public/fonts)                           */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Hangyaboly";
+  src: url("/fonts/Hangyaboly.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cinzel";
+  src: url("/fonts/Cinzel-latin.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dancing Script";
+  src: url("/fonts/DancingScript-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/fonts/NunitoSans-latin.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Patrick Hand";
+  src: url("/fonts/PatrickHand-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/PlusJakartaSans-latin.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+html {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+body {
+  background-image: url("/assets/stars-bg-horizontal.png");
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center center;
+  background-attachment: fixed;
+  min-height: 100vh;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+/* Hide scrollbars everywhere (the original design is scrollbar-free). */
+::-webkit-scrollbar,
+.scrollbar-none::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+html,
+body,
+.scrollbar-none,
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Handwriting font helpers                                            */
+/* ------------------------------------------------------------------ */
+.patrick-hand-regular,
+.font-patrick {
+  font-family: "Patrick Hand", "Caveat", "Comic Sans MS", cursive !important;
+  font-weight: 400;
+  font-style: normal;
+}
+
+/* ------------------------------------------------------------------ */
+/* Ruled letter paper                                                  */
+/* ------------------------------------------------------------------ */
+.lined-paper-ruled {
+  --lh: 28px;
+  --line-pos: 22px;
+  line-height: var(--lh) !important;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent var(--line-pos),
+    rgba(235, 115, 135, 0.5) var(--line-pos),
+    rgba(235, 115, 135, 0.5) calc(var(--line-pos) + 1.5px),
+    transparent calc(var(--line-pos) + 1.5px),
+    transparent var(--lh)
+  );
+  background-size: 100% var(--lh);
+  background-position: 0 0;
+}
+
+.lined-paper-ruled p,
+.lined-paper-ruled span,
+.lined-paper-ruled div {
+  line-height: var(--lh) !important;
+  font-family: "Patrick Hand", "Caveat", "Comic Sans MS", cursive !important;
+}
+
+@media (min-width: 640px) {
+  .lined-paper-ruled {
+    --lh: 29px;
+    --line-pos: 23px;
+  }
+}
+
+@media (min-width: 768px) {
+  .lined-paper-ruled {
+    --lh: 30px;
+    --line-pos: 24px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Soft bounce + star-frame fallback                                   */
+/* ------------------------------------------------------------------ */
+@keyframes softBounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-soft-bounce {
+  animation: softBounce 2s ease-in-out infinite;
+}
+
+@supports (not ((-webkit-mask-image: url(x)) or (mask-image: url(x)))) and
+  (not (-webkit-mask-image: url(x))) {
+  .star-frame-photo {
+    clip-path: inset(10% round 24px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Browser-safe backgrounds                                            */
+/* Solid colour first, gradient on top. Some browsers fail to render   */
+/* Tailwind's gradient utilities (CSS-variable based); with these      */
+/* classes white text/icons never end up on a transparent background.  */
+/* ------------------------------------------------------------------ */
+.bg-key-pink {
+  background-color: #fb7185;
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.bg-key-pink:hover {
+  background-color: #f43f5e;
+}
+.bg-play {
+  background-color: #f43f5e;
+  background-image: linear-gradient(to top right, #f43f5e, #fb7185);
+}
+.bg-lyric {
+  background-color: rgb(139, 52, 79);
+  background-color: rgba(139, 52, 79, 0.95);
+  background-image: linear-gradient(to right, rgba(148, 63, 91, 0.95), rgba(126, 45, 71, 0.95));
+}
+.bg-lyric-m {
+  background-color: rgb(134, 53, 77);
+  background-color: rgba(134, 53, 77, 0.95);
+  background-image: linear-gradient(to right, rgba(148, 63, 91, 0.95), rgba(134, 53, 77, 0.95), rgba(115, 41, 64, 0.95));
+}
+.bg-card-soft {
+  background-color: #fff0f4;
+  background-image: linear-gradient(to bottom, #fff8fa, #fff0f4, #ffe9ee);
+}
+.bg-progress {
+  background-color: #d81b60;
+  background-image: linear-gradient(to right, #d81b60, #e84393);
+}

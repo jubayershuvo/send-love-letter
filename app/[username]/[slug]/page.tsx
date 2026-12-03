@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import LoveApp from "@/components/LoveApp";
+import { SurpriseProvider, SurpriseData } from "@/lib/surprise-context";
+import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
+
+type Params = { params: Promise<{ username: string; slug: string }> };
+
+async function load(username: string, slug: string): Promise<SurpriseData | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("get_public_surprise", {
+    p_username: username,
+    p_slug: slug,
+  });
+  const row = Array.isArray(data) ? data[0] : data;
+  if (error || !row) return null;
+  const senderGender: "male" | "female" | null = row.sender_gender ?? null;
+  const receiverGender: "male" | "female" | null = row.receiver_gender ?? null;
+  const defaultPhoto = (g: string | null) => (g === "male" ? "/assets/boy.jpg" : "/assets/girl.jpg");
+  const senderPhoto = row.sender_photo || defaultPhoto(senderGender);
+  const receiverPhoto = row.receiver_photo || defaultPhoto(receiverGender);
+  // Female photo on the left, male on the right. Same gender: sender on the left.
+  const swap = senderGender === "male" && receiverGender === "female";
+  const paragraphs = row.letter_text
+    ? String(row.letter_text).split(/\n\s*\n/).map((t: string) => t.trim()).filter(Boolean)
+    : null;
+  return {
+    username: username.toLowerCase(),
+    slug: slug.toLowerCase(),
+    recipientName: row.recipient_name,
+    senderName: row.sender_name,
+    leftPhoto: swap ? receiverPhoto : senderPhoto,
+    rightPhoto: swap ? senderPhoto : receiverPhoto,
+    codeLength: row.code_length,
+    hint: row.hint || null,
+    letterParagraphs: paragraphs && paragraphs.length ? paragraphs : null,
+    senderGender,
+    receiverGender,
+  };
+}
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { username, slug } = await params;
+  const s = await load(username, slug);
+  return { title: s ? `A Special Surprise For ${s.recipientName} 💖` : "Surprise not found" };
+}
+
+export default async function SurprisePage({ params }: Params) {
+  const { username, slug } = await params;
+  const surprise = await load(username, slug);
+  if (!surprise) notFound();
+
+  return (
+    <SurpriseProvider value={surprise}>
+      <LoveApp />
+    </SurpriseProvider>
+  );
+}
