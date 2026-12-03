@@ -15,13 +15,13 @@ export const developer = {
   // email/phone/whatsapp/telegram/discord are plain values; the rest are full URLs.
   links: {
     email: "", // you@example.com
-    phone: "", // +8801XXXXXXXXX
-    whatsapp: "", // number with country code, digits only e.g. 8801XXXXXXXXX
-    telegram: "", // username without @
-    discord: "", // username
-    github: "", // https://github.com/your-username
+    phone: "+8801964743086", // +8801XXXXXXXXX
+    whatsapp: "+8801964743086", // number with country code, digits only e.g. 8801XXXXXXXXX
+    telegram: "jubayer_shuvo_js", // username without @
+    discord: "jubayer_shuvo", // username
+    github: "https://github.com/jubayershuvo", // https://github.com/your-username
     linkedin: "", // https://linkedin.com/in/your-username
-    facebook: "", // https://facebook.com/your-username
+    facebook: "https://facebook.com/JubayerShuvo.FB", // https://facebook.com/your-username
     instagram: "", // https://instagram.com/your-username
     twitter: "", // https://x.com/your-username
     youtube: "", // https://youtube.com/@your-channel
@@ -36,6 +36,10 @@ export const developer = {
     "Framer Motion",
     "Node.js",
     "Vercel",
+    "MongoDB",
+    "Express.js",
+    "Git",
+    "GitHub",
   ],
   stats: [
     { label: "Built with", value: "Next.js 15" },
