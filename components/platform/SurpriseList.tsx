@@ -49,45 +49,50 @@ export default function SurpriseList({ username, rows }: { username: string; row
 
   return (
     <>
-    <ul className="space-y-3">
-      {rows.map((row) => (
-        <li key={row.id} className="rounded-2xl border border-pink-100 bg-white/90 p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="font-semibold text-pink-900 truncate">For {row.recipient_name}</p>
-              <p className="text-xs text-pink-500 truncate">
-                /{username}/{row.slug} · code {row.passcode}
-              </p>
+      <ul className="space-y-3">
+        {rows.map((row) => (
+          <li key={row.id} className="rounded-2xl border border-pink-100 bg-white/90 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-semibold text-pink-900 truncate">For {row.recipient_name}</p>
+                <p className="text-xs text-pink-500 truncate">
+                  /{username}/{row.slug} · code {row.passcode}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap justify-end gap-2">
+                <button className={BTN_LIGHT} onClick={() => copy(row)}>
+                  {copied === row.id ? "Copied ✓" : "Share"}
+                </button>
+                <button
+                  className={BTN_LIGHT}
+                  onClick={() => setQrRow(row)}
+                  aria-label={`Show QR code for ${row.recipient_name}`}
+                >
+                  <QrCode size={15} />
+                  QR
+                </button>
+                <Link className={BTN_LIGHT} href={`/${username}/${row.slug}`} target="_blank">
+                  Open
+                </Link>
+                <Link className={BTN_LIGHT} href={`/dashboard/${row.id}/edit`}>
+                  Edit
+                </Link>
+                <button className={BTN_LIGHT} onClick={() => remove(row)}>
+                  Delete
+                </button>
+              </div>
             </div>
-            <div className="flex shrink-0 flex-wrap justify-end gap-2">
-              <button className={BTN_LIGHT} onClick={() => copy(row)}>
-                {copied === row.id ? "Copied ✓" : "Share"}
-              </button>
-              <button className={BTN_LIGHT} onClick={() => setQrRow(row)}>
-                <QrCode size={14} /> QR
-              </button>
-              <Link className={BTN_LIGHT} href={`/${username}/${row.slug}`} target="_blank">
-                Open
-              </Link>
-              <Link className={BTN_LIGHT} href={`/dashboard/${row.id}/edit`}>
-                Edit
-              </Link>
-              <button className={BTN_LIGHT} onClick={() => remove(row)}>
-                Delete
-              </button>
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
-    {qrRow && (
-      <QrModal
-        url={linkFor(qrRow.slug)}
-        recipient={qrRow.recipient_name}
-        slug={qrRow.slug}
-        onClose={() => setQrRow(null)}
-      />
-    )}
+          </li>
+        ))}
+      </ul>
+      {qrRow && (
+        <QrModal
+          url={linkFor(qrRow.slug)}
+          recipient={qrRow.recipient_name}
+          slug={qrRow.slug}
+          onClose={() => setQrRow(null)}
+        />
+      )}
     </>
   );
 }
