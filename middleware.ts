@@ -4,7 +4,11 @@ import { SUPABASE_KEY, SUPABASE_URL } from "./lib/supabase/env";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
-/** Keeps the Google session fresh and protects /dashboard. */
+/**
+ * Keeps the Google session fresh.
+ * - Logged out + /dashboard  -> redirect to /login
+ * - Logged in  + /login      -> redirect to /dashboard
+ */
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -29,13 +33,21 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) {
+  const { pathname } = request.nextUrl;
+  const redirectTo = (path: string) => {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = path;
     url.search = "";
-    return NextResponse.redirect(url);
-  }
+    const redirect = NextResponse.redirect(url);
+    // keep any refreshed session cookies on the redirect response
+    response.cookies.getAll().forEach((c) => redirect.cookies.set(c));
+    return redirect;
+  };
+
+  if (!user && pathname.startsWith("/dashboard")) return redirectTo("/login");
+  if (user && pathname === "/login") return redirectTo("/dashboard");
+
   return response;
 }
 
-export const config = { matcher: ["/dashboard/:path*"] };
+export const config = { matcher: ["/dashboard/:path*", "/login"] };
