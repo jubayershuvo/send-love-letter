@@ -5,10 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lyrics": "node scripts/extract-lyrics.mjs",
-    "predev": "node scripts/extract-lyrics.mjs --auto",
-    "prebuild": "node scripts/extract-lyrics.mjs --auto"
+    "start": "next start"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",
