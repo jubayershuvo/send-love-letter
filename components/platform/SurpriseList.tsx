@@ -3,8 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { QrCode } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { BTN_LIGHT } from "./ui";
+import QrModal from "./QrModal";
 
 export interface SurpriseRow {
   id: string;
@@ -16,6 +18,7 @@ export interface SurpriseRow {
 export default function SurpriseList({ username, rows }: { username: string; rows: SurpriseRow[] }) {
   const router = useRouter();
   const [copied, setCopied] = useState<string | null>(null);
+  const [qrRow, setQrRow] = useState<SurpriseRow | null>(null);
 
   const linkFor = (slug: string) => `${window.location.origin}/${username}/${slug}`;
 
@@ -45,6 +48,7 @@ export default function SurpriseList({ username, rows }: { username: string; row
   }
 
   return (
+    <>
     <ul className="space-y-3">
       {rows.map((row) => (
         <li key={row.id} className="rounded-2xl border border-pink-100 bg-white/90 p-4">
@@ -58,6 +62,9 @@ export default function SurpriseList({ username, rows }: { username: string; row
             <div className="flex shrink-0 flex-wrap justify-end gap-2">
               <button className={BTN_LIGHT} onClick={() => copy(row)}>
                 {copied === row.id ? "Copied ✓" : "Share"}
+              </button>
+              <button className={BTN_LIGHT} onClick={() => setQrRow(row)}>
+                <QrCode size={14} /> QR
               </button>
               <Link className={BTN_LIGHT} href={`/${username}/${row.slug}`} target="_blank">
                 Open
@@ -73,5 +80,14 @@ export default function SurpriseList({ username, rows }: { username: string; row
         </li>
       ))}
     </ul>
+    {qrRow && (
+      <QrModal
+        url={linkFor(qrRow.slug)}
+        recipient={qrRow.recipient_name}
+        slug={qrRow.slug}
+        onClose={() => setQrRow(null)}
+      />
+    )}
+    </>
   );
 }
