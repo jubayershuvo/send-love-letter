@@ -24,18 +24,18 @@ export default async function Dashboard() {
     .order("created_at", { ascending: false });
 
   return (
-    <main className="min-h-screen flex items-start justify-center p-4 pt-10">
+    <main className="min-h-screen flex items-start justify-center p-3 pt-6 sm:p-4 sm:pt-10">
       <div className={CARD}>
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold text-pink-800">My Surprises</h1>
-            <p className="text-sm text-pink-500">@{profile.username}</p>
+          <div className="min-w-0">
+            <h1 className="text-xl sm:text-2xl font-bold text-pink-800 truncate">My Surprises</h1>
+            <p className="text-sm text-pink-500 truncate">@{profile.username}</p>
           </div>
           <SignOutButton />
         </div>
 
         <div className="my-5">
-          <Link href="/dashboard/new" className={BTN}>
+          <Link href="/dashboard/new" className={`${BTN} w-full sm:w-auto`}>
             + New surprise
           </Link>
         </div>

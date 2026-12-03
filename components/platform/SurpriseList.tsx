@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { QrCode } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
-import { BTN_LIGHT } from "./ui";
 import QrModal from "./QrModal";
+
+// Compact action button: fills its grid cell on mobile, natural width on >= sm
+const ACTION =
+  "inline-flex min-h-11 w-full sm:w-auto items-center justify-center gap-1.5 rounded-full bg-white/90 px-3 sm:px-5 py-2.5 text-sm font-semibold text-pink-700 border border-pink-200 hover:bg-white cursor-pointer transition";
 
 export interface SurpriseRow {
   id: string;
@@ -52,32 +55,40 @@ export default function SurpriseList({ username, rows }: { username: string; row
       <ul className="space-y-3">
         {rows.map((row) => (
           <li key={row.id} className="rounded-2xl border border-pink-100 bg-white/90 p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+              {/* Info: full width on mobile, takes remaining space on desktop */}
+              <div className="min-w-0 sm:flex-1">
                 <p className="font-semibold text-pink-900 truncate">For {row.recipient_name}</p>
-                <p className="text-xs text-pink-500 truncate">
-                  /{username}/{row.slug} · code {row.passcode}
+                <p className="text-xs text-pink-500 break-all">
+                  /{username}/{row.slug}
                 </p>
+                <p className="text-xs text-pink-500">code {row.passcode}</p>
               </div>
-              <div className="flex shrink-0 flex-wrap justify-end gap-2">
-                <button className={BTN_LIGHT} onClick={() => copy(row)}>
+
+              {/* Actions: 3 + 2 grid on mobile, single wrapping row on desktop */}
+              <div className="grid grid-cols-6 gap-2 sm:flex sm:shrink-0 sm:flex-wrap sm:justify-end">
+                <button className={`${ACTION} col-span-2`} onClick={() => copy(row)}>
                   {copied === row.id ? "Copied ✓" : "Share"}
                 </button>
                 <button
-                  className={BTN_LIGHT}
+                  className={`${ACTION} col-span-2`}
                   onClick={() => setQrRow(row)}
                   aria-label={`Show QR code for ${row.recipient_name}`}
                 >
                   <QrCode size={15} />
                   QR
                 </button>
-                <Link className={BTN_LIGHT} href={`/${username}/${row.slug}`} target="_blank">
+                <Link
+                  className={`${ACTION} col-span-2`}
+                  href={`/${username}/${row.slug}`}
+                  target="_blank"
+                >
                   Open
                 </Link>
-                <Link className={BTN_LIGHT} href={`/dashboard/${row.id}/edit`}>
+                <Link className={`${ACTION} col-span-3`} href={`/dashboard/${row.id}/edit`}>
                   Edit
                 </Link>
-                <button className={BTN_LIGHT} onClick={() => remove(row)}>
+                <button className={`${ACTION} col-span-3`} onClick={() => remove(row)}>
                   Delete
                 </button>
               </div>
