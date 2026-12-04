@@ -4,6 +4,10 @@ import * as QR from "qrcode";
 export const QR_DARK = "#9f1239";
 export const QR_HEART = "#f43f5e";
 
+/** "love" = hearts (Love Letter), "birthday" = cake (Birthday letter) */
+export type QrTheme = "love" | "birthday";
+const BDAY_DARK = "#9a3412";
+
 type Ctx = CanvasRenderingContext2D;
 
 interface QrMatrix {
@@ -42,11 +46,93 @@ export function heartPath(ctx: Ctx, cx: number, cy: number, w: number) {
   ctx.closePath();
 }
 
+/** A small two-tier birthday cake with a candle. (cx, cy) = centre, w = width. */
+export function drawCake(ctx: Ctx, cx: number, cy: number, w: number) {
+  const h = w * 0.95;
+  const top = cy - h / 2;
+  ctx.save();
+  // plate
+  ctx.fillStyle = "#fcd34d";
+  roundRect(ctx, cx - w * 0.5, top + h * 0.9, w, h * 0.1, h * 0.05);
+  ctx.fill();
+  // bottom tier
+  ctx.fillStyle = "#fb7185";
+  roundRect(ctx, cx - w * 0.42, top + h * 0.56, w * 0.84, h * 0.36, h * 0.06);
+  ctx.fill();
+  // top tier
+  ctx.fillStyle = "#f9a8d4";
+  roundRect(ctx, cx - w * 0.28, top + h * 0.34, w * 0.56, h * 0.24, h * 0.05);
+  ctx.fill();
+  // white frosting with drips (bottom tier, then top tier)
+  ctx.fillStyle = "#ffffff";
+  roundRect(ctx, cx - w * 0.44, top + h * 0.52, w * 0.88, h * 0.08, h * 0.04);
+  ctx.fill();
+  roundRect(ctx, cx - w * 0.3, top + h * 0.3, w * 0.6, h * 0.07, h * 0.035);
+  ctx.fill();
+  [-0.3, -0.12, 0.08, 0.28].forEach((dx) => {
+    ctx.beginPath();
+    ctx.arc(cx + dx * w, top + h * 0.6, w * 0.035, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  [-0.16, 0.0, 0.16].forEach((dx) => {
+    ctx.beginPath();
+    ctx.arc(cx + dx * w, top + h * 0.37, w * 0.028, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  // sprinkles
+  ["#fbbf24", "#38bdf8", "#a78bfa", "#34d399"].forEach((c, i) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(cx + (-0.27 + i * 0.18) * w, top + h * 0.78, w * 0.025, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  // candle + flame
+  ctx.fillStyle = "#38bdf8";
+  roundRect(ctx, cx - w * 0.03, top + h * 0.15, w * 0.06, h * 0.17, w * 0.02);
+  ctx.fill();
+  ctx.fillStyle = "#fbbf24";
+  ctx.beginPath();
+  ctx.ellipse(cx, top + h * 0.09, w * 0.045, h * 0.07, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#f97316";
+  ctx.beginPath();
+  ctx.ellipse(cx, top + h * 0.105, w * 0.022, h * 0.035, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** A balloon with a string, for the birthday card background. */
+function drawBalloon(ctx: Ctx, x: number, y: number, r: number, color: string) {
+  ctx.save();
+  ctx.strokeStyle = "rgba(120,53,15,0.35)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 1.25);
+  ctx.bezierCurveTo(x - r * 0.4, y + r * 1.9, x + r * 0.4, y + r * 2.3, x, y + r * 3);
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.ellipse(x, y, r * 0.85, r, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 0.95);
+  ctx.lineTo(x - r * 0.14, y + r * 1.3);
+  ctx.lineTo(x + r * 0.14, y + r * 1.3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.beginPath();
+  ctx.ellipse(x - r * 0.3, y - r * 0.35, r * 0.16, r * 0.28, -0.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 /**
  * Draws a "love" QR code: round pink dots, soft corner squares and a heart in the middle.
  * Round dots + a heart were checked to still scan; heavily rounded corner squares do not, so they stay nearly square.
  */
-export function drawLoveQr(ctx: Ctx, text: string, x: number, y: number, size: number, bg = "#ffffff") {
+export function drawLoveQr(ctx: Ctx, text: string, x: number, y: number, size: number, bg = "#ffffff", theme: QrTheme = "love") {
+  const dark = theme === "birthday" ? BDAY_DARK : QR_DARK;
   const { size: n, data } = getMatrix(text);
   const m = size / n;
   const on = (r: number, c: number) => data[r * n + c] === 1 || (data[r * n + c] as unknown) === true;
@@ -57,7 +143,7 @@ export function drawLoveQr(ctx: Ctx, text: string, x: number, y: number, size: n
   const lo = (n - cs) / 2;
   const hi = lo + cs;
 
-  ctx.fillStyle = QR_DARK;
+  ctx.fillStyle = dark;
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
       if (!on(r, c) || inEye(r, c)) continue;
@@ -75,13 +161,13 @@ export function drawLoveQr(ctx: Ctx, text: string, x: number, y: number, size: n
   ]) {
     const ex = x + ec * m;
     const ey = y + er * m;
-    ctx.fillStyle = QR_DARK;
+    ctx.fillStyle = dark;
     roundRect(ctx, ex, ey, 7 * m, 7 * m, m * 0.8);
     ctx.fill();
     ctx.fillStyle = bg;
     roundRect(ctx, ex + m, ey + m, 5 * m, 5 * m, m * 0.48);
     ctx.fill();
-    ctx.fillStyle = QR_DARK;
+    ctx.fillStyle = dark;
     roundRect(ctx, ex + 2 * m, ey + 2 * m, 3 * m, 3 * m, m * 0.44);
     ctx.fill();
   }
@@ -93,9 +179,13 @@ export function drawLoveQr(ctx: Ctx, text: string, x: number, y: number, size: n
   ctx.fillStyle = bg;
   roundRect(ctx, cx - s / 2, cy - s / 2, s, s, s * 0.25);
   ctx.fill();
-  ctx.fillStyle = QR_HEART;
-  heartPath(ctx, cx, cy, s * 0.62);
-  ctx.fill();
+  if (theme === "birthday") {
+    drawCake(ctx, cx, cy, s * 0.82);
+  } else {
+    ctx.fillStyle = QR_HEART;
+    heartPath(ctx, cx, cy, s * 0.62);
+    ctx.fill();
+  }
 }
 
 const loadImg = (src: string) =>
@@ -123,10 +213,13 @@ export interface LoveCardOptions {
   url: string;
   recipient: string;
   siteName: string;
+  /** card style: hearts (default) or birthday cake */
+  theme?: QrTheme;
 }
 
 /** Draws the full shareable "love card" (title + QR + sweet text) onto the canvas. */
-export async function renderLoveCard(canvas: HTMLCanvasElement, { url, recipient, siteName }: LoveCardOptions) {
+export async function renderLoveCard(canvas: HTMLCanvasElement, { url, recipient, siteName, theme = "love" }: LoveCardOptions) {
+  const bday = theme === "birthday";
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext("2d");
@@ -145,8 +238,8 @@ export async function renderLoveCard(canvas: HTMLCanvasElement, { url, recipient
 
   // Background
   const bg = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
-  bg.addColorStop(0, "#fff1f2");
-  bg.addColorStop(1, "#fecdd3");
+  bg.addColorStop(0, bday ? "#fff7ed" : "#fff1f2");
+  bg.addColorStop(1, bday ? "#fde68a" : "#fecdd3");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, CARD_W, CARD_H);
 
@@ -156,17 +249,46 @@ export async function renderLoveCard(canvas: HTMLCanvasElement, { url, recipient
     [90, 880, 56, 0.3], [990, 900, 44, 0.25], [150, 1260, 70, 0.3], [930, 1290, 52, 0.3],
     [540, 70, 36, 0.25], [520, 1400, 40, 0.25],
   ];
-  hearts.forEach(([hx, hy, hs, a]) => {
-    ctx.globalAlpha = a;
-    ctx.fillStyle = "#fb7185";
-    heartPath(ctx, hx, hy, hs);
-    ctx.fill();
-  });
-  ctx.globalAlpha = 1;
+  if (bday) {
+    // balloons + confetti instead of hearts
+    drawBalloon(ctx, 120, 150, 52, "#fb7185");
+    drawBalloon(ctx, 960, 130, 46, "#38bdf8");
+    drawBalloon(ctx, 85, 560, 40, "#fbbf24");
+    drawBalloon(ctx, 1000, 590, 50, "#a78bfa");
+    drawBalloon(ctx, 100, 930, 46, "#34d399");
+    drawBalloon(ctx, 985, 940, 42, "#f97316");
+    const confetti = ["#fb7185", "#38bdf8", "#fbbf24", "#a78bfa", "#34d399", "#f97316"];
+    for (let i = 0; i < 46; i++) {
+      // fixed pseudo-random spots so the card looks the same every time
+      const px = (i * 197 + 83) % CARD_W;
+      const py = (i * 313 + 41) % CARD_H;
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = confetti[i % confetti.length];
+      ctx.translate(px, py);
+      ctx.rotate(i * 0.7);
+      if (i % 3 === 0) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-5, -10, 10, 20);
+      }
+      ctx.restore();
+    }
+  } else {
+    hearts.forEach(([hx, hy, hs, a]) => {
+      ctx.globalAlpha = a;
+      ctx.fillStyle = "#fb7185";
+      heartPath(ctx, hx, hy, hs);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
 
   // White inner card
   ctx.save();
-  ctx.shadowColor = "rgba(244,114,182,0.35)";
+  ctx.shadowColor = bday ? "rgba(251,146,60,0.35)" : "rgba(244,114,182,0.35)";
   ctx.shadowBlur = 50;
   ctx.shadowOffsetY = 20;
   ctx.fillStyle = "rgba(255,255,255,0.78)";
@@ -182,43 +304,57 @@ export async function renderLoveCard(canvas: HTMLCanvasElement, { url, recipient
   ctx.textBaseline = "alphabetic";
 
   // Title
-  ctx.fillStyle = "#fb7185";
+  ctx.fillStyle = bday ? "#f97316" : "#fb7185";
   ctx.font = `700 58px ${script}`;
-  ctx.fillText("A surprise for", CARD_W / 2, 175);
+  ctx.fillText(bday ? "Happy Birthday" : "A surprise for", CARD_W / 2, 175);
   const name = recipient.trim() || "You";
   const px = fitFont(ctx, name, 840, 128, "700", script);
-  ctx.fillStyle = "#9f1239";
+  ctx.fillStyle = bday ? "#9a3412" : "#9f1239";
   ctx.font = `700 ${px}px ${script}`;
   ctx.fillText(name, CARD_W / 2, 175 + px * 0.95);
 
   // Heart divider
-  [-70, 0, 70].forEach((dx, i) => {
-    ctx.fillStyle = i === 1 ? "#f43f5e" : "#fda4af";
-    heartPath(ctx, CARD_W / 2 + dx, 318, i === 1 ? 34 : 24);
-    ctx.fill();
-  });
+  if (bday) {
+    drawCake(ctx, CARD_W / 2, 312, 78);
+    ["#fb7185", "#38bdf8", "#fbbf24"].forEach((c, i) => {
+      [-1, 1].forEach((side) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(CARD_W / 2 + side * (86 + i * 34), 318, 10, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+  } else {
+    [-70, 0, 70].forEach((dx, i) => {
+      ctx.fillStyle = i === 1 ? "#f43f5e" : "#fda4af";
+      heartPath(ctx, CARD_W / 2 + dx, 318, i === 1 ? 34 : 24);
+      ctx.fill();
+    });
+  }
 
   // QR panel
   const panel = 700;
   const px0 = (CARD_W - panel) / 2;
   const py0 = 380;
   ctx.save();
-  ctx.shadowColor = "rgba(244,63,94,0.30)";
+  ctx.shadowColor = bday ? "rgba(249,115,22,0.30)" : "rgba(244,63,94,0.30)";
   ctx.shadowBlur = 40;
   ctx.shadowOffsetY = 16;
   ctx.fillStyle = "#ffffff";
   roundRect(ctx, px0, py0, panel, panel, 56);
   ctx.fill();
   ctx.restore();
-  ctx.strokeStyle = "#fecdd3";
+  ctx.strokeStyle = bday ? "#fed7aa" : "#fecdd3";
   ctx.lineWidth = 8;
   roundRect(ctx, px0, py0, panel, panel, 56);
   ctx.stroke();
   const qrSize = 560;
-  drawLoveQr(ctx, url, px0 + (panel - qrSize) / 2, py0 + (panel - qrSize) / 2, qrSize, "#ffffff");
+  drawLoveQr(ctx, url, px0 + (panel - qrSize) / 2, py0 + (panel - qrSize) / 2, qrSize, "#ffffff", theme);
 
   // Stickers from the app's own assets (skipped if they fail to load)
-  const [bear, cat] = await Promise.all([loadImg("/assets/envelope-bear.png"), loadImg("/assets/cat-holding-pink-heart.png")]);
+  const [bear, cat] = bday
+    ? [null, null]
+    : await Promise.all([loadImg("/assets/envelope-bear.png"), loadImg("/assets/cat-holding-pink-heart.png")]);
   const sticker = (img: HTMLImageElement | null, cx: number, cy: number, w: number, rot: number) => {
     if (!img) return;
     const h = (img.height / img.width) * w;
@@ -230,17 +366,29 @@ export async function renderLoveCard(canvas: HTMLCanvasElement, { url, recipient
   };
   sticker(bear, 175, 1230, 200, -8);
   sticker(cat, 905, 1225, 210, 8);
+  if (bday) {
+    ctx.save();
+    ctx.translate(140, 1290);
+    ctx.rotate((-8 * Math.PI) / 180);
+    drawCake(ctx, 0, 0, 150);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(940, 1290);
+    ctx.rotate((8 * Math.PI) / 180);
+    drawCake(ctx, 0, 0, 150);
+    ctx.restore();
+  }
 
   // Captions
-  ctx.fillStyle = "#be123c";
+  ctx.fillStyle = bday ? "#c2410c" : "#be123c";
   ctx.font = `700 40px ${sans}`;
-  ctx.fillText("Scan to open your surprise", CARD_W / 2, 1180);
-  ctx.fillStyle = "#e11d48";
+  ctx.fillText(bday ? "Scan to open your birthday surprise" : "Scan to open your surprise", CARD_W / 2, 1180);
+  ctx.fillStyle = bday ? "#ea580c" : "#e11d48";
   ctx.font = `600 32px ${sans}`;
   ctx.fillText("then enter the secret code 🔒", CARD_W / 2, 1236);
 
   // Footer
-  ctx.fillStyle = "#9f1239";
+  ctx.fillStyle = bday ? "#9a3412" : "#9f1239";
   ctx.font = `700 56px ${script}`;
-  ctx.fillText(`💌 ${siteName}`, CARD_W / 2, 1335);
+  ctx.fillText(`${bday ? "🎂" : "💌"} ${siteName}`, CARD_W / 2, 1335);
 }

@@ -7,11 +7,14 @@ import { createPortal } from "react-dom";
 import { Copy, Download, Share2, X } from "lucide-react";
 import { renderLoveCard } from "@/lib/qr";
 import { SITE } from "@/data/site";
+import type { Template } from "@/lib/birthday";
 
 interface Props {
   url: string;
   recipient: string;
   slug: string;
+  /** birthday letters get the cake style card */
+  template?: Template | null;
   onClose: () => void;
 }
 
@@ -19,8 +22,10 @@ export default function QrModal({
   url,
   recipient,
   slug,
+  template,
   onClose,
 }: Props) {
+  const birthday = template === "birthday";
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [mounted, setMounted] = useState(false);
@@ -72,6 +77,7 @@ export default function QrModal({
       url,
       recipient,
       siteName: SITE.name,
+      theme: birthday ? "birthday" : "love",
     })
       .then(() => {
         if (!cancelled) setReady(true);
@@ -83,7 +89,7 @@ export default function QrModal({
     return () => {
       cancelled = true;
     };
-  }, [mounted, url, recipient]);
+  }, [mounted, url, recipient, birthday]);
 
   // Convert canvas to PNG
   const toBlob = (): Promise<Blob | null> => {
@@ -109,7 +115,7 @@ export default function QrModal({
     const anchor = document.createElement("a");
 
     anchor.href = objectUrl;
-    anchor.download = `love-qr-${slug}.png`;
+    anchor.download = `${birthday ? "birthday" : "love"}-qr-${slug}.png`;
     anchor.click();
 
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
@@ -140,7 +146,7 @@ export default function QrModal({
       if (blob) {
         const file = new File(
           [blob],
-          `love-qr-${slug}.png`,
+          `${birthday ? "birthday" : "love"}-qr-${slug}.png`,
           { type: "image/png" }
         );
 
@@ -233,7 +239,7 @@ export default function QrModal({
             text-2xl sm:text-3xl md:text-4xl
             font-bold text-pink-800
           ">
-            Share with QR 💕
+            Share with QR {birthday ? "🎂" : "💕"}
           </h2>
 
           <p className="mt-1 text-sm sm:text-base text-pink-600">
@@ -271,7 +277,7 @@ export default function QrModal({
                 flex items-center justify-center
               ">
                 <span className="animate-float text-5xl">
-                  💖
+                  {birthday ? "🎂" : "💖"}
                 </span>
               </div>
             )}

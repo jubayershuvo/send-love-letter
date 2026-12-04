@@ -19,6 +19,8 @@ interface Props {
   /** ids of songs already in this person's playlist */
   addedIds: Set<string>;
   onAdd: (songs: LibrarySong[]) => void;
+  /** pick exactly one song (Birthday letter): hides "Add all" and renames the buttons */
+  single?: boolean;
 }
 
 const DEFAULT_SONGS: LibrarySong[] = config.playlist.tracks.map((t) => ({
@@ -40,7 +42,7 @@ async function withDefaultLyrics(s: LibrarySong): Promise<LibrarySong> {
   return s;
 }
 
-export default function SongLibrary({ userId, preview, addedIds, onAdd }: Props) {
+export default function SongLibrary({ userId, preview, addedIds, onAdd, single = false }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [tab, setTab] = useState<Tab>("default");
   const [mine, setMine] = useState<LibrarySong[]>([]);
@@ -189,7 +191,7 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd }: Props)
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <AsyncButton className={added ? MINI_ON : MINI} disabled={added} minMs={400} onClick={() => (table ? onAdd([s]) : addDefault(s))}>
-            {added ? "In playlist ✓" : <><Plus className="h-3.5 w-3.5" /> Add to playlist</>}
+            {added ? (single ? "Selected ✓" : "In playlist ✓") : <><Plus className="h-3.5 w-3.5" /> {single ? "Use this song" : "Add to playlist"}</>}
           </AsyncButton>
           {table && (
             <button
@@ -261,9 +263,11 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd }: Props)
         <div className="mt-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-xs text-pink-600">Play a song to hear it, then add it with one click.</p>
-            <AsyncButton className={MINI} disabled={allDefaultsAdded} minMs={400} onClick={addAllDefaults}>
-              <Plus className="h-3.5 w-3.5" /> {allDefaultsAdded ? "All added" : "Add all"}
-            </AsyncButton>
+            {!single && (
+              <AsyncButton className={MINI} disabled={allDefaultsAdded} minMs={400} onClick={addAllDefaults}>
+                <Plus className="h-3.5 w-3.5" /> {allDefaultsAdded ? "All added" : "Add all"}
+              </AsyncButton>
+            )}
           </div>
           <ul className="space-y-2">
             {DEFAULT_SONGS.map((s) => renderRow(s))}

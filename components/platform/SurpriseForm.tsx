@@ -303,7 +303,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
             <div>
               <label className={label}>Link path</label>
               <div className="flex items-center gap-1 text-sm text-pink-500">
-                <span className="shrink-0">/{username}/</span>
+                <span className="shrink-0">/love/{username}/</span>
                 <input
                   className={INPUT}
                   value={slug}

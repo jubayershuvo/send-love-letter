@@ -31,3 +31,22 @@ npm run dev
 - A 3–4 digit code can still be guessed by trying every number, so use 6+ digits for real privacy.
 - Songs, tulip notes and the letter text are still the shared defaults from `data/config.ts`;
   the name, code, signature and the two photos are per person.
+
+## Templates and share links
+
+There are two templates, managed separately in the dashboard:
+
+| Template | Form | Share link |
+| --- | --- | --- |
+| 💌 Love Letter | flowers, songs with lyrics, letter | `/love/<username>/<name>` |
+| 🎂 Birthday letter | messages, photo ATM, balance, one song | `/birthday/<username>/<name>` |
+
+Old Love Letter links `/<username>/<name>` keep working. A link with the wrong template in it
+is forwarded to the right one.
+
+**After updating, run `supabase/schema.sql` again** (it is safe to re-run). It adds the `template` column,
+allows 4 to 8 digit lock codes for Birthday letters and reserves the `love` and `birthday` usernames.
+Until it is run, Love Letters keep working and the Birthday letter form shows a "Database not up to date" message.
+
+The Birthday letter player lives in `public/bday-player/` (plain HTML/JS, shown in an iframe). It receives all of its
+data (name, texts, photos, song) from the surprise; nothing personal is hard-coded there.

@@ -227,5 +227,55 @@ $$;
 grant execute on function public.list_marketplace_songs(text, int, int) to authenticated;
 grant execute on function public.save_marketplace_song(uuid) to authenticated;
 
+-- =====================================================================
+-- Templates: "Love Letter" (default) and "Birthday letter" (safe to re-run)
+-- Share links look like /love/<username>/<name> and /birthday/<username>/<name>
+-- =====================================================================
+alter table public.surprises add column if not exists template text not null default 'love';
+alter table public.surprises drop constraint if exists surprises_template_check;
+alter table public.surprises add constraint surprises_template_check check (template in ('love','birthday'));
+
+-- Lock code: 4 digits for Love Letter, up to 8 for Birthday letter. NOT VALID = only new / changed rows.
+alter table public.surprises drop constraint if exists surprises_passcode_4_digits;
+alter table public.surprises drop constraint if exists surprises_passcode_4_8_digits;
+alter table public.surprises add constraint surprises_passcode_4_8_digits
+  check (passcode ~ '^[0-9]{4,8}$') not valid;
+
+-- New route names can not be used as usernames
+do $$
+declare c record;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.profiles'::regclass and contype = 'c'
+      and pg_get_constraintdef(oid) like '%dashboard%'
+  loop
+    execute format('alter table public.profiles drop constraint %I', c.conname);
+  end loop;
+end $$;
+alter table public.profiles drop constraint if exists profiles_username_reserved;
+alter table public.profiles add constraint profiles_username_reserved
+  check (username not in ('dashboard','login','auth','api','demo','admin','app','static','_next','love','birthday','developer'))
+  not valid;
+
+-- Public page data now also tells which template a surprise uses
+drop function if exists public.get_public_surprise(text, text);
+create function public.get_public_surprise(p_username text, p_slug text)
+returns table (
+  recipient_name text, sender_name text, sender_gender text, receiver_gender text,
+  sender_photo text, receiver_photo text, hint text, letter_text text, code_length int,
+  template text
+)
+language sql stable security definer set search_path = public as $$
+  select s.recipient_name, s.sender_name, p.gender, s.receiver_gender,
+         s.sender_photo, s.receiver_photo, s.hint, s.letter_text, char_length(s.passcode),
+         s.template
+  from public.surprises s
+  join public.profiles p on p.id = s.owner_id
+  where p.username = lower(p_username) and s.slug = lower(p_slug)
+  limit 1;
+$$;
+grant execute on function public.get_public_surprise(text, text) to anon, authenticated;
+
 -- Refresh the API schema cache
 notify pgrst, 'reload schema';

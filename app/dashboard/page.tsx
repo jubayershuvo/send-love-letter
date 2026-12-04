@@ -20,10 +20,22 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { data: profile } = await supabase.from("profiles").select("username, gender").eq("id", user.id).maybeSingle();
   if (!profile || !profile.gender) return <UsernameForm userId={user.id} existingUsername={profile?.username} />;
 
-  const { data: rows } = await supabase
-    .from("surprises")
-    .select("id, slug, recipient_name, passcode")
-    .order("created_at", { ascending: false });
+  // `template` only exists after the SQL migration; fall back to the old columns until then.
+  let rows: SurpriseRow[] | null = null;
+  {
+    const withTemplate = await supabase
+      .from("surprises")
+      .select("id, slug, recipient_name, passcode, template")
+      .order("created_at", { ascending: false });
+    rows = withTemplate.data as SurpriseRow[] | null;
+    if (!rows) {
+      const old = await supabase
+        .from("surprises")
+        .select("id, slug, recipient_name, passcode")
+        .order("created_at", { ascending: false });
+      rows = old.data as SurpriseRow[] | null;
+    }
+  }
 
   return (
     <main className="min-h-screen flex items-start justify-center p-3 pt-6 sm:p-4 sm:pt-10">
@@ -37,9 +49,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <SignOutButton />
         </div>
 
-        <div className="my-5">
-          <Link href="/dashboard/new" className={`${BTN} w-full sm:w-auto`}>
-            + New surprise
+        <div className="my-5 flex flex-col gap-2 sm:flex-row">
+          <Link href="/dashboard/new?template=love" className={`${BTN} w-full sm:w-auto`}>
+            + 💌 Love Letter
+          </Link>
+          <Link href="/dashboard/new?template=birthday" className={`${BTN} w-full sm:w-auto`}>
+            + 🎂 Birthday letter
           </Link>
         </div>
 

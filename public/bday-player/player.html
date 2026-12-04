@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<title>Birthday surprise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=DM+Sans:wght@400;500;600;700&family=Sacramento&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/bday-player/style.css" />
+<link rel="stylesheet" href="/bday-player/chapters.css" />
+<link rel="stylesheet" href="/bday-player/enhance.css" />
+</head>
+<body>
+<div id="app"></div>
+<div class="bdy-vignette" aria-hidden="true"></div>
+<script>
+/* The page that embeds this player sends the surprise's data (name, texts, photos, song)
+   with postMessage; nothing personal is hard-coded here. */
+(function () {
+  var started = false;
+  function load(src) {
+    return new Promise(function (resolve) {
+      var s = document.createElement("script");
+      s.src = src;
+      s.async = false;
+      s.onload = resolve;
+      s.onerror = resolve;
+      document.body.appendChild(s);
+    });
+  }
+  window.addEventListener("message", function (e) {
+    if (started || e.origin !== location.origin) return;
+    var d = e.data;
+    if (!d || d.type !== "bdy-config" || !d.config) return;
+    started = true;
+    window.BDY_CONFIG = d.config;
+    window.BDY_ATM_BG = "/bday-player/assets/atm-booth.jpg";
+    window.BDY_ASSETS = {
+      happyBirthday: "/bday-player/assets/happy-birthday.png",
+      cheekLove: "/bday-player/assets/cheek-love.mp4",
+      hugBears: "/bday-player/assets/hug-bears.mp4",
+      iLoveYou: "/bday-player/assets/i-love-you.mp4",
+      bearCake: "/bday-player/assets/bear-cake.jpeg",
+      giftBox: "/bday-player/assets/gift-box.mp4",
+      thankYou: "/bday-player/assets/thank-you.png",
+      song: d.config.song && d.config.song.url ? d.config.song.url : "",
+      songTitle: d.config.song && d.config.song.title ? d.config.song.title : "",
+    };
+    load("/bday-player/lib/lucide.js")
+      .then(function () { return load("/bday-player/config.js"); })
+      .then(function () { return load("/bday-player/chapters.js"); })
+      .then(function () { return load("/bday-player/script.js"); })
+      .then(function () { return load("/bday-player/enhance.js"); });
+  });
+  function ping() {
+    if (started) return;
+    parent.postMessage({ type: "bdy-ready" }, location.origin);
+    setTimeout(ping, 250);
+  }
+  ping();
+})();
+</script>
+</body>
+</html>

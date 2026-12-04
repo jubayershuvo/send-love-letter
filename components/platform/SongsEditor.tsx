@@ -49,9 +49,11 @@ interface Props {
   userId: string;
   tracks: EditableTrack[];
   onTracksChange: (t: EditableTrack[]) => void;
+  /** Birthday letter: exactly one song, picked from the same library. */
+  single?: boolean;
 }
 
-export default function SongsEditor({ userId, tracks, onTracksChange }: Props) {
+export default function SongsEditor({ userId, tracks, onTracksChange, single = false }: Props) {
   const preview = usePreview();
   const [openLyrics, setOpenLyrics] = useState<string | null>(null);
 
@@ -81,7 +83,9 @@ export default function SongsEditor({ userId, tracks, onTracksChange }: Props) {
         coverFile: null,
         lyricsText: s.lyrics.length ? JSON.stringify(s.lyrics, null, 2) : "",
       }));
-    if (fresh.length) onTracksChange([...tracks, ...fresh]);
+    if (!fresh.length) return;
+    // single mode: the picked song replaces the current one
+    onTracksChange(single ? [fresh[0]] : [...tracks, ...fresh]);
   };
 
   return (
@@ -91,22 +95,27 @@ export default function SongsEditor({ userId, tracks, onTracksChange }: Props) {
       {/* ============ LIBRARY (Default / My Uploads / Saved) ============ */}
       <section>
         <h2 className="text-lg font-bold text-pink-800">📚 Song library</h2>
-        <p className="mb-3 text-sm text-pink-600">Choose the songs for this person from any of the three lists.</p>
+        <p className="mb-3 text-sm text-pink-600">{single ? "Pick the birthday song from any of the three lists (only one song is used)." : "Choose the songs for this person from any of the three lists."}</p>
         <SongLibrary
           userId={userId}
           preview={preview}
           addedIds={new Set(tracks.map((t) => t.sourceId).filter((x): x is string => !!x))}
           onAdd={addSongs}
+          single={single}
         />
       </section>
 
       {/* ============ PLAYLIST FOR THIS PERSON ============ */}
       <section>
-        <h2 className="text-lg font-bold text-pink-800">🎶 Playlist for this person ({tracks.length})</h2>
+        <h2 className="text-lg font-bold text-pink-800">{single ? "🎶 Birthday song" : `🎶 Playlist for this person (${tracks.length})`}</h2>
         <p className="text-sm text-pink-600">
-          {tracks.length
-            ? "Edit, reorder or remove songs. Changes here only affect this surprise."
-            : "Empty: the default playlist will be used. Add songs from the library above."}
+          {single
+            ? tracks.length
+              ? "This song plays during the surprise. Pick another one above to replace it."
+              : "No song yet: the surprise will be silent. Pick one from the library above."
+            : tracks.length
+              ? "Edit, reorder or remove songs. Changes here only affect this surprise."
+              : "Empty: the default playlist will be used. Add songs from the library above."}
         </p>
 
         <ul className="mt-3 space-y-3">
@@ -155,12 +164,16 @@ export default function SongsEditor({ userId, tracks, onTracksChange }: Props) {
                   </div>
 
                   <div className="flex shrink-0 flex-col gap-1">
+                    {!single && (
+                    <>
                     <button type="button" title="Move up" className="cursor-pointer p-1 text-pink-500 disabled:opacity-30" disabled={i === 0} onClick={() => move(i, -1)}>
                       <ChevronUp className="h-4 w-4" />
                     </button>
                     <button type="button" title="Move down" className="cursor-pointer p-1 text-pink-500 disabled:opacity-30" disabled={i === tracks.length - 1} onClick={() => move(i, 1)}>
                       <ChevronDown className="h-4 w-4" />
                     </button>
+                    </>
+                    )}
                     <button
                       type="button"
                       title="Remove from playlist"
@@ -192,6 +205,7 @@ export default function SongsEditor({ userId, tracks, onTracksChange }: Props) {
                   )}
                 </div>
 
+                {!single && (
                 <button
                   type="button"
                   className="mt-3 cursor-pointer text-xs font-semibold text-pink-600 underline"
@@ -200,8 +214,9 @@ export default function SongsEditor({ userId, tracks, onTracksChange }: Props) {
                   {openLyrics === t.id ? "Hide lyrics" : "Lyrics (optional, JSON)"}
                   {lyr.lines.length > 0 && ` · ${lyr.lines.length} lines`}
                 </button>
+                )}
 
-                {openLyrics === t.id && (
+                {!single && openLyrics === t.id && (
                   <div className="mt-2">
                     <textarea
                       className={`${INPUT} min-h-[160px] font-mono text-xs`}

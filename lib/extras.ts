@@ -1,4 +1,5 @@
 import type { LyricLine } from "@/data/config";
+import { BirthdayData, normalizeBirthday } from "@/lib/birthday";
 
 /** One of the 6 flowers: the line + optional photo shown when the flower is tapped. */
 export interface FlowerExtra {
@@ -20,6 +21,8 @@ export interface TrackExtra {
 export interface Extras {
   flowers?: FlowerExtra[] | null;
   tracks?: TrackExtra[] | null;
+  /** Birthday letter template data */
+  birthday?: BirthdayData | null;
 }
 
 export const MAX_AUDIO_MB = 15;
@@ -70,6 +73,8 @@ export function normalizeExtras(raw: unknown): Extras | null {
       return { text: str(o.text, 400), photo: str(o.photo, 1000) || null };
     });
   }
+
+  if (r.birthday) out.birthday = normalizeBirthday(r.birthday);
 
   if (Array.isArray(r.tracks)) {
     const tracks: TrackExtra[] = [];
