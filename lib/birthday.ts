@@ -15,9 +15,15 @@ export const TEMPLATES: Record<Template, { label: string; emoji: string; blurb: 
 
 export const isTemplate = (v: unknown): v is Template => v === "love" || v === "birthday";
 
-/** Public share link for a surprise: /<template>/<username>/<name> */
+/** The template part of a share link. */
+export const TEMPLATE_PATH: Record<Template, string> = { love: "love", birthday: "birthday-wish" };
+
+export const templateFromPath = (seg: string): Template | null =>
+  seg === TEMPLATE_PATH.love ? "love" : seg === TEMPLATE_PATH.birthday ? "birthday" : null;
+
+/** Public share link for a surprise: /<username>/<love | birthday-wish>/<name> */
 export const surprisePath = (template: Template | null | undefined, username: string, slug: string) =>
-  `/${template === "birthday" ? "birthday" : "love"}/${username}/${slug}`;
+  `/${username}/${TEMPLATE_PATH[template === "birthday" ? "birthday" : "love"]}/${slug}`;
 
 export interface BirthdayMemory {
   img: string;

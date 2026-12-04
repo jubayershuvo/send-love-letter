@@ -87,7 +87,7 @@ export async function surpriseMetadata(username: string, slug: string): Promise<
 }
 
 /**
- * Shared by /love/.., /birthday/.. and the old /<username>/<name> links.
+ * Shared by /<username>/love/<name>, /<username>/birthday-wish/<name> and the old /<username>/<name> links.
  * `expected` = the template named in the URL: a link with the wrong one is sent to the right one.
  */
 export default async function SurprisePage({

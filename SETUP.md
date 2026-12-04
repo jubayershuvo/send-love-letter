@@ -38,10 +38,10 @@ There are two templates, managed separately in the dashboard:
 
 | Template | Form | Share link |
 | --- | --- | --- |
-| 💌 Love Letter | flowers, songs with lyrics, letter | `/love/<username>/<name>` |
-| 🎂 Birthday letter | messages, photo ATM, balance, one song | `/birthday/<username>/<name>` |
+| 💌 Love Letter | flowers, songs with lyrics, letter | `/<username>/love/<name>` |
+| 🎂 Birthday letter | messages, photo ATM, balance, one song | `/<username>/birthday-wish/<name>` |
 
-Old Love Letter links `/<username>/<name>` keep working. A link with the wrong template in it
+Old Love Letter links `/<username>/<name>` (and `/love/<username>/<name>`) keep working. A link with the wrong template in it
 is forwarded to the right one.
 
 **After updating, run `supabase/schema.sql` again** (it is safe to re-run). It adds the `template` column,
