@@ -19,8 +19,6 @@ export interface SurpriseData {
   receiverGender: "male" | "female" | null;
   /** null = use the default flower notes */
   flowers: FlowerExtra[] | null;
-  /** null = use the default initial song */
-  bgSongUrl: string | null;
   /** null = use the default playlist */
   tracks: TrackExtra[] | null;
 }

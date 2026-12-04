@@ -89,7 +89,6 @@ export interface LoveConfig {
     subtitle: string;
     defaultTrackIndex: number;
     cards: string[];
-    backgroundSong: string;
     tracks: Track[];
   };
   letter: {
@@ -216,8 +215,6 @@ export const config: LoveConfig = {
     headerImage: "/assets/songs-that-remind-me-of-you.png",
     subtitle: "Songs that remind me of us",
     defaultTrackIndex: 0,
-    // Song that plays in the background before a track is chosen.
-    backgroundSong: "/assets/bg-song.mp3",
     // Fallback album covers (used when a track has no albumCover).
     cards: [
       "/assets/music-card-1.jpg",

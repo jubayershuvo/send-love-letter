@@ -17,10 +17,7 @@ interface Props {
   preview: Preview;
   /** ids of songs already in this person's playlist */
   addedIds: Set<string>;
-  /** audio URL currently used as intro (null = default intro) */
-  introUrl: string | null;
   onAdd: (songs: LibrarySong[]) => void;
-  onUseIntro: (title: string, url: string | null) => void;
 }
 
 const DEFAULT_SONGS: LibrarySong[] = config.playlist.tracks.map((t) => ({
@@ -42,7 +39,7 @@ async function withDefaultLyrics(s: LibrarySong): Promise<LibrarySong> {
   return s;
 }
 
-export default function SongLibrary({ userId, preview, addedIds, introUrl, onAdd, onUseIntro }: Props) {
+export default function SongLibrary({ userId, preview, addedIds, onAdd }: Props) {
   const supabase = useMemo(() => createClient(), []);
   const [tab, setTab] = useState<Tab>("default");
   const [mine, setMine] = useState<LibrarySong[]>([]);
@@ -161,7 +158,6 @@ export default function SongLibrary({ userId, preview, addedIds, introUrl, onAdd
   /* ---------------- rendering ---------------- */
   const renderRow = (s: LibrarySong, table?: "songs" | "saved_songs") => {
     const added = addedIds.has(s.id);
-    const isIntro = introUrl === s.audioUrl;
     return (
       <li key={s.id} className="rounded-2xl border border-pink-100 bg-white/90 p-2.5">
         <div className="flex items-center gap-3">
@@ -193,9 +189,6 @@ export default function SongLibrary({ userId, preview, addedIds, introUrl, onAdd
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <button type="button" className={added ? MINI_ON : MINI} disabled={added} onClick={() => (table ? onAdd([s]) : addDefault(s))}>
             {added ? "In playlist ✓" : <><Plus className="h-3.5 w-3.5" /> Add to playlist</>}
-          </button>
-          <button type="button" className={isIntro ? MINI_ON : MINI} disabled={isIntro} onClick={() => onUseIntro(s.title, s.audioUrl)}>
-            {isIntro ? "Intro ✓" : "🎧 Use as intro"}
           </button>
           {table && (
             <button
@@ -272,21 +265,6 @@ export default function SongLibrary({ userId, preview, addedIds, introUrl, onAdd
             </button>
           </div>
           <ul className="space-y-2">
-            <li className="rounded-2xl border border-pink-100 bg-white/90 p-2.5">
-              <div className="flex items-center gap-3">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-pink-100 text-xl">🎧</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-pink-900">Default intro song</p>
-                  <p className="truncate text-xs text-pink-500">The original start-up song</p>
-                </div>
-                <PlayBtn active={preview.playing === "lib:intro"} onClick={() => preview.toggle("lib:intro", config.playlist.backgroundSong, { title: "Default intro song", artist: "Initial audio" })} />
-              </div>
-              <div className="mt-2">
-                <button type="button" className={introUrl === null ? MINI_ON : MINI} disabled={introUrl === null} onClick={() => onUseIntro("", null)}>
-                  {introUrl === null ? "Intro ✓" : "🎧 Use as intro"}
-                </button>
-              </div>
-            </li>
             {DEFAULT_SONGS.map((s) => renderRow(s))}
           </ul>
         </div>

@@ -9,7 +9,7 @@ import { config } from "@/data/config";
 import { Extras, FlowerExtra, TrackExtra, parseLyrics } from "@/lib/extras";
 import GenderPicker, { Gender } from "./GenderPicker";
 import FlowerEditor, { EditableFlower, defaultFlowers } from "./FlowerEditor";
-import SongsEditor, { EditableBg, EditableTrack, emptyBg, validateTracks } from "./SongsEditor";
+import SongsEditor, { EditableTrack, validateTracks } from "./SongsEditor";
 import { BTN, BTN_LIGHT, CARD, INPUT } from "./ui";
 
 export interface SurpriseInitial {
@@ -115,11 +115,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
     }));
   });
 
-  // step 3: initial audio + playlist
-  const [bg, setBg] = useState<EditableBg>(() => {
-    const b = initial?.extras?.bgSong;
-    return b ? { title: b.title, url: b.url } : emptyBg();
-  });
+  // step 3: playlist
   const [tracks, setTracks] = useState<EditableTrack[]>(() =>
     (initial?.extras?.tracks ?? []).map((t) => ({
       id: t.id,
@@ -191,9 +187,6 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
         flowersOut.push({ text: f.text.trim() || config.bouquet.notes[i]?.text || "", photo });
       }
 
-      // ---- initial audio (already uploaded to the library)
-      const bgUrl = bg.url;
-
       // ---- playlist
       const tracksOut: TrackExtra[] = [];
       for (const t of tracks) {
@@ -209,7 +202,6 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
 
       const extras: Extras = {
         flowers: flowersOut,
-        bgSong: bgUrl ? { title: bg.title.trim(), url: bgUrl } : null,
         tracks: tracksOut.length ? tracksOut : null,
       };
 
@@ -335,7 +327,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
 
         {step === 2 && <FlowerEditor flowers={flowers} onChange={setFlowers} />}
 
-        {step === 3 && <SongsEditor userId={userId} bg={bg} onBgChange={setBg} tracks={tracks} onTracksChange={setTracks} />}
+        {step === 3 && <SongsEditor userId={userId} tracks={tracks} onTracksChange={setTracks} />}
 
         {step === 4 && (
           <div className="mt-4">

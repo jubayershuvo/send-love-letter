@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Trash2, Upload } from "lucide-react";
-import { config } from "@/data/config";
 import { LYRICS_SAMPLE, parseLyrics } from "@/lib/extras";
 import { LibrarySong } from "@/lib/songs";
 import { INPUT } from "./ui";
@@ -27,14 +26,6 @@ export interface EditableTrack {
   lyricsText: string;
 }
 
-/** The initial audio. url = null means the default intro song. */
-export interface EditableBg {
-  title: string;
-  url: string | null;
-}
-
-export const emptyBg = (): EditableBg => ({ title: "", url: null });
-
 const newId = () => `t-${crypto.randomUUID()}`;
 
 /** Returns an error message, or null when every song is valid. */
@@ -56,13 +47,11 @@ export function validateTracks(tracks: EditableTrack[]): string | null {
 
 interface Props {
   userId: string;
-  bg: EditableBg;
-  onBgChange: (bg: EditableBg) => void;
   tracks: EditableTrack[];
   onTracksChange: (t: EditableTrack[]) => void;
 }
 
-export default function SongsEditor({ userId, bg, onBgChange, tracks, onTracksChange }: Props) {
+export default function SongsEditor({ userId, tracks, onTracksChange }: Props) {
   const preview = usePreview();
   const [openLyrics, setOpenLyrics] = useState<string | null>(null);
 
@@ -95,50 +84,19 @@ export default function SongsEditor({ userId, bg, onBgChange, tracks, onTracksCh
     if (fresh.length) onTracksChange([...tracks, ...fresh]);
   };
 
-  const bgIsDefault = !bg.url;
-  const bgLabel = bgIsDefault ? "Default intro song" : bg.title || "Custom intro song";
-  const bgSrc = bg.url || config.playlist.backgroundSong;
-
   return (
     <div className={`mt-4 space-y-8 ${preview.hasBar ? "pb-32" : ""}`}>
       {preview.element}
 
-      {/* ============ INITIAL AUDIO ============ */}
-      <section>
-        <h2 className="text-lg font-bold text-pink-800">🎧 Initial audio</h2>
-        <p className="text-sm text-pink-600">Plays as soon as the lock screen is opened. Pick it from the library below.</p>
-        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-pink-100 bg-white/90 p-3">
-          <PlayBtn active={preview.playing === "bg"} onClick={() => preview.toggle("bg", bgSrc, { title: bgLabel, artist: "Initial audio" })} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-pink-900">{bgLabel}</p>
-            <p className="text-xs text-pink-500">{bgIsDefault ? "Bundled with the app" : "From your library"}</p>
-          </div>
-          {!bgIsDefault && (
-            <button
-              type="button"
-              className={MINI}
-              onClick={() => {
-                preview.stop();
-                onBgChange(emptyBg());
-              }}
-            >
-              Use default
-            </button>
-          )}
-        </div>
-      </section>
-
       {/* ============ LIBRARY (Default / My Uploads / Saved) ============ */}
       <section>
         <h2 className="text-lg font-bold text-pink-800">📚 Song library</h2>
-        <p className="mb-3 text-sm text-pink-600">Choose the intro music and the songs for this person from any of the three lists.</p>
+        <p className="mb-3 text-sm text-pink-600">Choose the songs for this person from any of the three lists.</p>
         <SongLibrary
           userId={userId}
           preview={preview}
           addedIds={new Set(tracks.map((t) => t.sourceId).filter((x): x is string => !!x))}
-          introUrl={bg.url}
           onAdd={addSongs}
-          onUseIntro={(title, url) => onBgChange(url ? { title, url } : emptyBg())}
         />
       </section>
 

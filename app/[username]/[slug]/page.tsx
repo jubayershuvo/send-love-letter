@@ -46,7 +46,6 @@ async function load(username: string, slug: string): Promise<SurpriseData | null
     senderGender,
     receiverGender,
     flowers: extras?.flowers && extras.flowers.length ? extras.flowers : null,
-    bgSongUrl: extras?.bgSong?.url ?? null,
     tracks: extras?.tracks && extras.tracks.length ? extras.tracks : null,
   };
 }

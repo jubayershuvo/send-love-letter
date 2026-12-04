@@ -16,16 +16,9 @@ export interface TrackExtra {
   lyrics: LyricLine[];
 }
 
-/** The "initial audio" that plays right after the lock screen is opened. */
-export interface BgSongExtra {
-  title: string;
-  url: string;
-}
-
 /** Everything that can be customised beyond the basic fields (stored in surprises.extras). */
 export interface Extras {
   flowers?: FlowerExtra[] | null;
-  bgSong?: BgSongExtra | null;
   tracks?: TrackExtra[] | null;
 }
 
@@ -76,11 +69,6 @@ export function normalizeExtras(raw: unknown): Extras | null {
       const o = (f ?? {}) as Record<string, unknown>;
       return { text: str(o.text, 400), photo: str(o.photo, 1000) || null };
     });
-  }
-
-  const bg = r.bgSong as Record<string, unknown> | null | undefined;
-  if (bg && typeof bg === "object" && str(bg.url, 1000)) {
-    out.bgSong = { title: str(bg.title, 80), url: str(bg.url, 1000) };
   }
 
   if (Array.isArray(r.tracks)) {

@@ -13,8 +13,6 @@ import { config, LyricLine, Track } from "@/data/config";
 import { SCREENS, STORAGE_KEY, Screen, scrollToTop } from "@/lib/utils";
 import { useSurprise } from "@/lib/surprise-context";
 
-type Phase = "initial" | "playlist";
-
 /** Resolve the first screen from the URL hash or the last visited screen. */
 const enabled = config.settings.enabledSurprises;
 const prevStep = (current: Screen): Screen => {
@@ -43,7 +41,6 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
   const storageKey = surprise ? `${STORAGE_KEY}:${surprise.username}/${surprise.slug}` : STORAGE_KEY;
   const [mounted, setMounted] = useState(false);
   const [screen, setScreen] = useState<Screen>("lock");
-  const [phase, setPhase] = useState<Phase>("initial");
   const [trackIndex, setTrackIndex] = useState(config.playlist.defaultTrackIndex || 0);
 
   // Custom songs of this surprise, or the default playlist.
@@ -61,12 +58,10 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
         : config.playlist.tracks,
     [surprise],
   );
-  const bgSongUrl = surprise?.bgSongUrl || config.playlist.backgroundSong;
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
 
-  const bgAudioRef = useRef<HTMLAudioElement>(null);
   const trackAudioRef = useRef<HTMLAudioElement>(null);
   const firstRender = useRef(true);
 
@@ -123,7 +118,7 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
       return;
     }
     const audio = trackAudioRef.current;
-    if (phase === "playlist" && audio) {
+    if (audio) {
       audio.currentTime = 0;
       audio
         .play()
@@ -153,19 +148,15 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
   const handleUnlock = () => {
     scrollToTop();
     goTo("hub");
-    if (phase === "initial") {
-      const bg = bgAudioRef.current;
-      if (bg) {
-        bg.currentTime = 0;
-        playAudio(bg);
-      }
-    } else {
-      playAudio(trackAudioRef.current);
+    // Go straight to the main songs: no intro audio.
+    const audio = trackAudioRef.current;
+    if (audio) {
+      audio.currentTime = 0;
+      playAudio(audio);
     }
   };
 
   const handleLock = () => {
-    bgAudioRef.current?.pause();
     trackAudioRef.current?.pause();
     setIsPlaying(false);
     setScreen("lock");
@@ -176,7 +167,7 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
 
   /* ---------- global music toggle (bottom pill) ---------- */
   const toggleGlobalMusic = () => {
-    const audio = phase === "initial" ? bgAudioRef.current : trackAudioRef.current;
+    const audio = trackAudioRef.current;
     if (!audio) return;
     if (audio.paused) playAudio(audio);
     else {
@@ -187,8 +178,6 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
 
   /* ---------- playlist controls ---------- */
   const selectTrack = (index: number) => {
-    bgAudioRef.current?.pause();
-    setPhase("playlist");
     setCurrentTime(0);
     if (index === trackIndex) {
       const audio = trackAudioRef.current;
@@ -206,12 +195,6 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
 
   const togglePlaylistPlay = () => {
     const audio = trackAudioRef.current;
-    if (phase === "initial") {
-      bgAudioRef.current?.pause();
-      setPhase("playlist");
-      playAudio(audio);
-      return;
-    }
     if (!audio) return;
     if (audio.paused) playAudio(audio);
     else {
@@ -236,17 +219,7 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
 
   return (
     <main className="relative min-h-screen w-full flex flex-col justify-start items-center overflow-x-hidden">
-      {/* Background song (before a track is chosen) */}
-      <audio
-        ref={bgAudioRef}
-        src={bgSongUrl}
-        loop
-        preload="auto"
-        onPlay={() => phase === "initial" && setIsPlaying(true)}
-        onPause={() => phase === "initial" && setIsPlaying(false)}
-      />
-
-      {/* Playlist audio */}
+      {/* Playlist audio (the main songs start right after the lock screen) */}
       <audio
         ref={trackAudioRef}
         src={currentTrack?.audioUrl || undefined}
@@ -254,8 +227,8 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
         onTimeUpdate={() => trackAudioRef.current && setCurrentTime(trackAudioRef.current.currentTime)}
         onLoadedMetadata={() => trackAudioRef.current && setDuration(trackAudioRef.current.duration || 0)}
         onEnded={nextTrack}
-        onPlay={() => phase === "playlist" && setIsPlaying(true)}
-        onPause={() => phase === "playlist" && setIsPlaying(false)}
+        onPlay={() => setIsPlaying(true)}
+        onPause={() => setIsPlaying(false)}
       />
 
       {screen !== "lock" && (
@@ -323,7 +296,7 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
             <MusicPlayer
               tracks={tracks}
               currentTrackIndex={trackIndex}
-              isPlaying={isPlaying && phase === "playlist"}
+              isPlaying={isPlaying}
               currentTime={currentTime}
               duration={duration}
               onBack={() => goTo(prevStep("music"))}
