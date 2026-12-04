@@ -15,7 +15,18 @@ export interface EditableFlower {
 export const defaultFlowers = (): EditableFlower[] =>
   config.bouquet.notes.slice(0, 6).map((n) => ({ text: n.text, photo: null, file: null }));
 
-function FlowerPhoto({ flower, onPick, onClear }: { flower: EditableFlower; onPick: (f: File) => void; onClear: () => void }) {
+function FlowerPhoto({
+  flower,
+  defaultPhoto,
+  onPick,
+  onClear,
+}: {
+  flower: EditableFlower;
+  /** The built-in sticker shown while no custom photo is chosen */
+  defaultPhoto: string | undefined;
+  onPick: (f: File) => void;
+  onClear: () => void;
+}) {
   const [preview, setPreview] = useState<string | null>(null);
   useEffect(
     () => () => {
@@ -23,20 +34,28 @@ function FlowerPhoto({ flower, onPick, onClear }: { flower: EditableFlower; onPi
     },
     [preview],
   );
-  const src = preview || flower.photo;
+  const custom = preview || flower.photo;
+  const src = custom || defaultPhoto || null;
 
   return (
     <div className="flex flex-col items-center gap-1.5 shrink-0">
-      <label className="cursor-pointer">
+      <label className="relative cursor-pointer" title="Click to change photo">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="Flower photo" className="h-24 w-24 rounded-2xl object-cover border-2 border-pink-200 shadow" />
+          <img
+            src={src}
+            alt="Flower photo"
+            className={`h-24 w-24 rounded-2xl border-2 border-pink-200 shadow ${custom ? "object-cover" : "object-contain bg-pink-50 p-1"}`}
+          />
         ) : (
           <span className="flex h-24 w-24 flex-col items-center justify-center rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50 text-pink-400 text-xs text-center">
             <span className="text-2xl">📷</span>
             Add photo
           </span>
         )}
+        <span className="absolute bottom-1 left-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-medium text-white">
+          {custom ? "Change" : "Default · change"}
+        </span>
         <input
           type="file"
           accept="image/*"
@@ -50,7 +69,7 @@ function FlowerPhoto({ flower, onPick, onClear }: { flower: EditableFlower; onPi
           }}
         />
       </label>
-      {src && (
+      {custom && (
         <button
           type="button"
           className="text-xs text-pink-500 underline cursor-pointer"
@@ -59,7 +78,7 @@ function FlowerPhoto({ flower, onPick, onClear }: { flower: EditableFlower; onPi
             onClear();
           }}
         >
-          Remove
+          Use default
         </button>
       )}
     </div>
@@ -79,14 +98,14 @@ export default function FlowerEditor({
   return (
     <div className="mt-4">
       <p className="text-sm text-pink-600">
-        Each of the 6 tulips opens a note. Give every flower its own line and (optionally) a photo. Left empty, the default
-        line / sticker is used.
+        Each of the 6 tulips opens a note. Every flower shows its default photo: tap a photo to change it, and edit the line next to it.
       </p>
       <ul className="mt-4 space-y-3">
         {flowers.map((f, i) => (
           <li key={i} className="rounded-2xl border border-pink-100 bg-white/90 p-3 flex items-start gap-3">
             <FlowerPhoto
               flower={f}
+              defaultPhoto={config.bouquet.notes[i]?.sticker}
               onPick={(file) => update(i, { file })}
               onClear={() => update(i, { file: null, photo: null })}
             />

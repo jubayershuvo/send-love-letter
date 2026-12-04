@@ -23,9 +23,9 @@ interface MusicPlayerProps {
 }
 
 const ARROW_LEFT =
-  "fixed top-3 left-3 sm:top-4 sm:left-4 lg:top-1/2 lg:-translate-y-1/2 lg:left-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
+  "fixed bottom-[74px] left-3 sm:left-4 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:left-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
 const ARROW_RIGHT =
-  "fixed top-3 right-3 sm:top-4 sm:right-4 lg:top-1/2 lg:-translate-y-1/2 lg:right-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
+  "fixed bottom-[74px] right-3 sm:right-4 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:right-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
 
 export default function MusicPlayer({
   tracks,
@@ -316,10 +316,9 @@ export default function MusicPlayer({
                 className="relative flex items-center justify-center"
                 style={{ width: "clamp(260px, 30vw, 400px)", height: "clamp(260px, 30vw, 400px)" }}
               >
-                <motion.div
-                  animate={isPlaying ? { rotate: 360 } : {}}
-                  transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
-                  className="w-full h-full rounded-full relative flex items-center justify-center select-none"
+                <div
+                  className="vinyl-spin w-full h-full rounded-full relative flex items-center justify-center select-none"
+                  style={{ animationPlayState: isPlaying ? "running" : "paused" }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -327,7 +326,7 @@ export default function MusicPlayer({
                     alt="Rotating Vinyl Record"
                     className="w-full h-full object-contain filter drop-shadow-2xl pointer-events-none"
                   />
-                </motion.div>
+                </div>
               </div>
             </div>
           </div>
@@ -441,10 +440,9 @@ export default function MusicPlayer({
         {/* Card + vinyl */}
         <div className="w-full relative flex items-center justify-start my-auto min-h-[310px] sm:min-h-[330px] z-10">
           <div className="absolute -right-4 sm:-right-6 top-1/2 -translate-y-1/2 z-10 pointer-events-auto">
-            <motion.div
-              animate={isPlaying ? { rotate: 360 } : {}}
-              transition={{ repeat: Infinity, duration: 6, ease: "linear" }}
-              className="w-52 h-52 sm:w-60 sm:h-60 rounded-full relative flex items-center justify-center select-none"
+            <div
+              className="vinyl-spin w-52 h-52 sm:w-60 sm:h-60 rounded-full relative flex items-center justify-center select-none"
+              style={{ animationPlayState: isPlaying ? "running" : "paused" }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -452,7 +450,7 @@ export default function MusicPlayer({
                 alt="Rotating Vinyl Record"
                 className="w-full h-full object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)] pointer-events-none"
               />
-            </motion.div>
+            </div>
           </div>
 
           <div className="w-[78%] sm:w-[76%] max-w-[320px] z-20 relative">

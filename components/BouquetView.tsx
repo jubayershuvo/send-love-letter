@@ -24,9 +24,9 @@ const FLOWER_POSITIONS = [
 ];
 
 const ARROW_LEFT =
-  "fixed top-3 left-3 sm:top-4 sm:left-4 lg:top-1/2 lg:-translate-y-1/2 lg:left-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
+  "fixed bottom-[74px] left-3 sm:left-4 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:left-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
 const ARROW_RIGHT =
-  "fixed top-3 right-3 sm:top-4 sm:right-4 lg:top-1/2 lg:-translate-y-1/2 lg:right-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
+  "fixed bottom-[74px] right-3 sm:right-4 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 lg:right-8 z-40 p-1 cursor-pointer filter drop-shadow-md lg:drop-shadow-lg transition-transform focus:outline-none select-none";
 
 export default function BouquetView({ onBack, onNext }: BouquetViewProps) {
   const surprise = useSurprise();

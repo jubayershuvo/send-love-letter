@@ -118,7 +118,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
   // step 3: initial audio + playlist
   const [bg, setBg] = useState<EditableBg>(() => {
     const b = initial?.extras?.bgSong;
-    return b ? { title: b.title, url: b.url, file: null } : emptyBg();
+    return b ? { title: b.title, url: b.url } : emptyBg();
   });
   const [tracks, setTracks] = useState<EditableTrack[]>(() =>
     (initial?.extras?.tracks ?? []).map((t) => ({
@@ -127,7 +127,6 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
       title: t.title,
       artist: t.artist,
       audioUrl: t.audioUrl,
-      audioFile: null,
       cover: t.cover,
       coverFile: null,
       lyricsText: t.lyrics.length ? JSON.stringify(t.lyrics, null, 2) : "",
@@ -150,7 +149,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
     if (!name.trim()) return setError("Enter their name.");
     if (!receiverGender) return setError("Choose their gender.");
     if (!/^[a-z0-9-]{2,40}$/.test(slug)) return setError("Path: 2–40 letters (a–z), numbers or dashes.");
-    if (!/^[0-9]{3,8}$/.test(code)) return setError("Code must be 3–8 digits.");
+    if (!/^[0-9]{4}$/.test(code)) return setError("The lock code must be exactly 4 digits.");
     setStep(2);
     window.scrollTo({ top: 0 });
   };
@@ -173,16 +172,6 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
     return supabase.storage.from("photos").getPublicUrl(path).data.publicUrl;
   };
 
-  const uploadAudio = async (supabase: ReturnType<typeof createClient>, file: File) => {
-    const ext = (file.name.split(".").pop() || "mp3").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5) || "mp3";
-    const path = `${userId}/${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage
-      .from("audio")
-      .upload(path, file, { contentType: file.type || "audio/mpeg" });
-    if (error) throw error;
-    return supabase.storage.from("audio").getPublicUrl(path).data.publicUrl;
-  };
-
   const save = async () => {
     setError("");
     const text = letter.trim();
@@ -202,8 +191,8 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
         flowersOut.push({ text: f.text.trim() || config.bouquet.notes[i]?.text || "", photo });
       }
 
-      // ---- initial audio
-      const bgUrl = bg.file ? await uploadAudio(supabase, bg.file) : bg.url;
+      // ---- initial audio (already uploaded to the library)
+      const bgUrl = bg.url;
 
       // ---- playlist
       const tracksOut: TrackExtra[] = [];
@@ -212,7 +201,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
           id: t.id,
           title: t.title.trim(),
           artist: t.artist.trim(),
-          audioUrl: t.audioFile ? await uploadAudio(supabase, t.audioFile) : (t.audioUrl as string),
+          audioUrl: t.audioUrl as string,
           cover: t.coverFile ? await upload(supabase, t.coverFile) : t.cover,
           lyrics: parseLyrics(t.lyricsText).lines,
         });
@@ -220,7 +209,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
 
       const extras: Extras = {
         flowers: flowersOut,
-        bgSong: bgUrl ? { title: bg.title.trim() || bg.file?.name || "", url: bgUrl } : null,
+        bgSong: bgUrl ? { title: bg.title.trim(), url: bgUrl } : null,
         tracks: tracksOut.length ? tracksOut : null,
       };
 
@@ -258,7 +247,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
       router.refresh();
     } catch (e) {
       console.error(e);
-      setError("Upload failed. Check your photo / audio files (audio max 15 MB) and try again.");
+      setError("Photo upload failed. Try a different image.");
       setSaving(false);
     }
   };
@@ -310,12 +299,12 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
             </div>
 
             <div>
-              <label className={label}>Lock code (3–8 digits)</label>
+              <label className={label}>Lock code (4 digits)</label>
               <input
                 className={INPUT}
                 inputMode="numeric"
                 value={code}
-                maxLength={8}
+                maxLength={4}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
                 placeholder="1024"
               />
@@ -346,7 +335,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
 
         {step === 2 && <FlowerEditor flowers={flowers} onChange={setFlowers} />}
 
-        {step === 3 && <SongsEditor bg={bg} onBgChange={setBg} tracks={tracks} onTracksChange={setTracks} />}
+        {step === 3 && <SongsEditor userId={userId} bg={bg} onBgChange={setBg} tracks={tracks} onTracksChange={setTracks} />}
 
         {step === 4 && (
           <div className="mt-4">

@@ -26,7 +26,7 @@ export const dynamic = "force-dynamic";
 const STEPS = [
   { icon: Sparkles, title: "Sign in with Google", text: "One tap. No passwords to remember, nothing to install." },
   { icon: PenLine, title: "Make it yours", text: "Pick your username, their name, your photos and write your own love letter." },
-  { icon: Lock, title: "Set a secret code", text: "Choose a 3–8 digit code and a cute hint that only they will understand." },
+  { icon: Lock, title: "Set a secret code", text: "Choose a 4-digit code and a cute hint that only they will understand." },
   { icon: Link2, title: "Share the link", text: "Send it anywhere. They enter the code, and the surprise unlocks." },
 ];
 

@@ -198,3 +198,13 @@ body,
   background-color: #d81b60;
   background-image: linear-gradient(to right, #d81b60, #e84393);
 }
+
+/* Vinyl record: endless smooth rotation. Paused in place (keeps its angle) when the music is paused. */
+@keyframes vinyl-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.vinyl-spin {
+  animation: vinyl-spin 6s linear infinite;
+  will-change: transform;
+}
