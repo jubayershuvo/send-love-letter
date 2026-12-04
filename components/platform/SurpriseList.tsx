@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/platform/LoadingLink";
 import { useRouter } from "next/navigation";
 import { QrCode } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import QrModal from "./QrModal";
+import AsyncButton from "./AsyncButton";
 
 // Compact action button: fills its grid cell on mobile, natural width on >= sm
 const ACTION =
@@ -67,17 +68,18 @@ export default function SurpriseList({ username, rows }: { username: string; row
 
               {/* Actions: 3 + 2 grid on mobile, single wrapping row on desktop */}
               <div className="grid grid-cols-6 gap-2 sm:flex sm:shrink-0 sm:flex-wrap sm:justify-end">
-                <button className={`${ACTION} col-span-2`} onClick={() => copy(row)}>
+                <AsyncButton className={`${ACTION} col-span-2`} onClick={() => copy(row)}>
                   {copied === row.id ? "Copied ✓" : "Share"}
-                </button>
-                <button
+                </AsyncButton>
+                <AsyncButton
                   className={`${ACTION} col-span-2`}
+                  minMs={400}
                   onClick={() => setQrRow(row)}
                   aria-label={`Show QR code for ${row.recipient_name}`}
                 >
                   <QrCode size={15} />
                   QR
-                </button>
+                </AsyncButton>
                 <Link
                   className={`${ACTION} col-span-2`}
                   href={`/${username}/${row.slug}`}
@@ -88,9 +90,9 @@ export default function SurpriseList({ username, rows }: { username: string; row
                 <Link className={`${ACTION} col-span-3`} href={`/dashboard/${row.id}/edit`}>
                   Edit
                 </Link>
-                <button className={`${ACTION} col-span-3`} onClick={() => remove(row)}>
+                <AsyncButton className={`${ACTION} col-span-3`} onClick={() => remove(row)}>
                   Delete
-                </button>
+                </AsyncButton>
               </div>
             </div>
           </li>

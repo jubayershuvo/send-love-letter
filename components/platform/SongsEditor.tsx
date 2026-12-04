@@ -176,7 +176,7 @@ export default function SongsEditor({ userId, tracks, onTracksChange }: Props) {
                 </div>
 
                 <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <PlayBtn active={preview.playing === `trk:${t.id}`} disabled={!t.audioUrl} onClick={() =>
+                  <PlayBtn active={preview.playing === `trk:${t.id}`} loading={preview.loadingKey === `trk:${t.id}`} disabled={!t.audioUrl} onClick={() =>
                       preview.toggle(`trk:${t.id}`, t.audioUrl, {
                         title: t.title || "Untitled",
                         artist: t.artist,

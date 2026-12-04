@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Search, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { LibrarySong, dbMessage, rowToSong } from "@/lib/songs";
+import AsyncButton from "./AsyncButton";
 import { MINI, PlayBtn, Preview } from "./song-ui";
 
 const PAGE = 20;
@@ -161,6 +162,7 @@ export default function MarketplaceModal({ preview, onClose, onSaved }: Props) {
                 </div>
                 <PlayBtn
                   active={preview.playing === `mk:${s.id}`}
+                  loading={preview.loadingKey === `mk:${s.id}`}
                   onClick={() =>
                     preview.toggle(`mk:${s.id}`, s.audioUrl, {
                       title: s.title,
@@ -170,14 +172,15 @@ export default function MarketplaceModal({ preview, onClose, onSaved }: Props) {
                     })
                   }
                 />
-                <button
-                  type="button"
+                <AsyncButton
                   className={`${MINI} col-span-3 w-full justify-center !py-2 sm:col-span-1 sm:w-auto`}
-                  disabled={s.alreadySaved || busyId === s.id}
+                  disabled={s.alreadySaved}
+                  loading={busyId === s.id}
+                  minMs={0}
                   onClick={() => save(s)}
                 >
                   {s.alreadySaved ? "Saved ✓" : busyId === s.id ? "Saving…" : "💾 Save to my list"}
-                </button>
+                </AsyncButton>
               </li>
             ))}
           </ul>
@@ -185,9 +188,9 @@ export default function MarketplaceModal({ preview, onClose, onSaved }: Props) {
           {loading && <p className="py-4 text-center text-sm text-pink-400">Loading…</p>}
           {more && !loading && (
             <div className="pt-3 text-center">
-              <button type="button" className={MINI} onClick={() => load(query.trim(), songs.length)}>
+              <AsyncButton className={MINI} minMs={400} onClick={() => load(query.trim(), songs.length)}>
                 Load more
-              </button>
+              </AsyncButton>
             </div>
           )}
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/platform/LoadingLink";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { resizeImage, slugify } from "@/lib/form-utils";
@@ -10,6 +10,7 @@ import { Extras, FlowerExtra, TrackExtra, parseLyrics } from "@/lib/extras";
 import GenderPicker, { Gender } from "./GenderPicker";
 import FlowerEditor, { EditableFlower, defaultFlowers } from "./FlowerEditor";
 import SongsEditor, { EditableTrack, validateTracks } from "./SongsEditor";
+import AsyncButton from "./AsyncButton";
 import { BTN, BTN_LIGHT, CARD, INPUT } from "./ui";
 
 export interface SurpriseInitial {
@@ -375,9 +376,9 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
           )}
           {step === 4 && (
             <>
-              <button type="button" className={BTN} onClick={save} disabled={saving}>
+              <AsyncButton className={BTN} onClick={save} loading={saving} minMs={0}>
                 {saving ? "Saving…" : initial ? "Save changes" : "Create surprise"}
-              </button>
+              </AsyncButton>
               <button type="button" className={BTN_LIGHT} onClick={() => goTo(3)} disabled={saving}>
                 ← Back
               </button>

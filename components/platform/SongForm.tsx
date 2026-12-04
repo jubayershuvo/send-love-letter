@@ -5,6 +5,7 @@ import { Upload } from "lucide-react";
 import { LYRICS_SAMPLE, parseLyrics } from "@/lib/extras";
 import { checkAudio } from "@/lib/songs";
 import { INPUT } from "./ui";
+import AsyncButton from "./AsyncButton";
 import { MINI, PlayBtn, Preview } from "./song-ui";
 
 export interface SongFormValues {
@@ -94,6 +95,7 @@ export default function SongForm({ mode, preview, audioUrl = null, allowShare, i
         <div className="flex items-center gap-3 rounded-xl bg-white p-2">
           <PlayBtn
             active={preview.playing === playKey}
+            loading={preview.loadingKey === playKey}
             onClick={() =>
               preview.toggle(playKey, audioSrc, {
                 title: v.title.trim() || v.audioFile?.name.replace(/\.[^.]+$/, "") || "Your song",
@@ -203,16 +205,16 @@ export default function SongForm({ mode, preview, audioUrl = null, allowShare, i
       {(localError || error) && <p className="text-sm text-rose-600">{localError || error}</p>}
 
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`${MINI} !bg-pink-500 !text-white !border-pink-500`} disabled={busy} onClick={submit}>
+        <AsyncButton className={`${MINI} !bg-pink-500 !text-white !border-pink-500`} loading={busy} minMs={0} onClick={submit}>
           {busy ? "Saving…" : mode === "upload" ? "Upload & save" : "Save changes"}
-        </button>
+        </AsyncButton>
         <button type="button" className={MINI} disabled={busy} onClick={onCancel}>
           Cancel
         </button>
         {onDelete && (
-          <button type="button" className={`${MINI} !text-rose-600 !border-rose-200 ml-auto`} disabled={busy} onClick={onDelete}>
+          <AsyncButton className={`${MINI} !text-rose-600 !border-rose-200 ml-auto`} disabled={busy} onClick={onDelete}>
             Delete
-          </button>
+          </AsyncButton>
         )}
       </div>
     </div>

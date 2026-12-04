@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import GenderPicker, { Gender } from "./GenderPicker";
+import AsyncButton from "./AsyncButton";
 import { BTN, CARD, INPUT } from "./ui";
 
 interface Props {
@@ -79,9 +80,9 @@ export default function UsernameForm({ userId, existingUsername }: Props) {
         </div>
 
         {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
-        <button className={`${BTN} mt-5 w-full`} disabled={saving}>
+        <AsyncButton type="submit" className={`${BTN} mt-5 w-full`} loading={saving}>
           {saving ? "Saving…" : "Continue"}
-        </button>
+        </AsyncButton>
       </form>
     </main>
   );

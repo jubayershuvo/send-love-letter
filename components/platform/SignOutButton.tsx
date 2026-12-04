@@ -2,13 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import AsyncButton from "./AsyncButton";
 import { BTN_LIGHT } from "./ui";
 
 export default function SignOutButton() {
   const router = useRouter();
   return (
-    <button
+    <AsyncButton
       className={BTN_LIGHT}
+      minMs={1500}
       onClick={async () => {
         await createClient().auth.signOut();
         router.push("/");
@@ -16,6 +18,6 @@ export default function SignOutButton() {
       }}
     >
       Sign out
-    </button>
+    </AsyncButton>
   );
 }

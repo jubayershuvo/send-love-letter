@@ -61,6 +61,8 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  // true while a song is loading / buffering (spinner on the play buttons)
+  const [loading, setLoading] = useState(false);
 
   const trackAudioRef = useRef<HTMLAudioElement>(null);
   const firstRender = useRef(true);
@@ -228,12 +230,21 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
         onLoadedMetadata={() => trackAudioRef.current && setDuration(trackAudioRef.current.duration || 0)}
         onEnded={nextTrack}
         onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPause={() => {
+          setIsPlaying(false);
+          setLoading(false);
+        }}
+        onLoadStart={() => setLoading(true)}
+        onWaiting={() => setLoading(true)}
+        onCanPlay={() => setLoading(false)}
+        onPlaying={() => setLoading(false)}
+        onError={() => setLoading(false)}
       />
 
       {screen !== "lock" && (
         <MusicToggle
           isPlaying={isPlaying}
+          isLoading={loading}
           onToggle={toggleGlobalMusic}
           showCoupleSticker={screen === "letter"}
         />
@@ -297,6 +308,7 @@ export default function LoveApp({ anyCode = false }: { anyCode?: boolean } = {})
               tracks={tracks}
               currentTrackIndex={trackIndex}
               isPlaying={isPlaying}
+              isLoading={loading}
               currentTime={currentTime}
               duration={duration}
               onBack={() => goTo(prevStep("music"))}

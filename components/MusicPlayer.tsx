@@ -4,6 +4,7 @@ import { ChangeEvent, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Pause, Play, Repeat, Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from "lucide-react";
 import NavArrow from "./NavArrow";
+import Spinner from "./platform/Spinner";
 import { config, Track } from "@/data/config";
 import { formatTime } from "@/lib/utils";
 
@@ -11,6 +12,7 @@ interface MusicPlayerProps {
   tracks: Track[];
   currentTrackIndex: number;
   isPlaying: boolean;
+  isLoading?: boolean;
   currentTime: number;
   duration: number;
   onBack: () => void;
@@ -31,6 +33,7 @@ export default function MusicPlayer({
   tracks,
   currentTrackIndex,
   isPlaying,
+  isLoading = false,
   currentTime,
   duration,
   onBack,
@@ -225,7 +228,9 @@ export default function MusicPlayer({
                     onClick={onTogglePlay}
                     className="w-10 h-10 rounded-full bg-play text-white flex items-center justify-center shadow-md cursor-pointer"
                   >
-                    {isPlaying ? (
+                    {isLoading ? (
+                      <Spinner className="w-5 h-5" />
+                    ) : isPlaying ? (
                       <Pause className="w-5 h-5 fill-white" />
                     ) : (
                       <Play className="w-5 h-5 fill-white translate-x-0.5" />
@@ -533,7 +538,9 @@ export default function MusicPlayer({
                   title={isPlaying ? "Pause" : "Play"}
                   className="p-1 cursor-pointer flex items-center justify-center focus:outline-none"
                 >
-                  {isPlaying ? (
+                  {isLoading ? (
+                    <Spinner className="w-7 h-7 sm:w-8 sm:h-8 text-[#5A0D14]" />
+                  ) : isPlaying ? (
                     <svg className="w-7 h-7 sm:w-8 sm:h-8 fill-[#5A0D14]" viewBox="0 0 24 24">
                       <rect x="5" y="3" width="4.5" height="18" rx="1.5" />
                       <rect x="14.5" y="3" width="4.5" height="18" rx="1.5" />

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/platform/LoadingLink";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import UsernameForm from "@/components/platform/UsernameForm";

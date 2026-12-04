@@ -1,16 +1,19 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Spinner from "./platform/Spinner";
 
 interface MusicToggleProps {
   isPlaying: boolean;
+  /** the song is still loading / buffering */
+  isLoading?: boolean;
   onToggle: () => void;
   /** Show the couple sticker above the toggle (letter screen, mobile only). */
   showCoupleSticker?: boolean;
 }
 
 /** Soundwave pill pinned to the bottom of the screen: plays / pauses whatever music is active. */
-export default function MusicToggle({ isPlaying, onToggle, showCoupleSticker = false }: MusicToggleProps) {
+export default function MusicToggle({ isPlaying, isLoading = false, onToggle, showCoupleSticker = false }: MusicToggleProps) {
   return (
     <div className="fixed bottom-2.5 sm:bottom-4 inset-x-0 flex flex-col justify-center items-center z-50 pointer-events-none select-none">
       {showCoupleSticker && (
@@ -59,7 +62,13 @@ export default function MusicToggle({ isPlaying, onToggle, showCoupleSticker = f
           />
         </div>
 
-        {isPlaying && (
+        {isLoading && (
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/35 text-white">
+            <Spinner className="h-5 w-5" />
+          </span>
+        )}
+
+        {isPlaying && !isLoading && (
           <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500" />

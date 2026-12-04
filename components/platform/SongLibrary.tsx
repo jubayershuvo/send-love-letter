@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/client";
 import { LibrarySong, dbMessage, rowToSong, uploadAudioFile, uploadCoverFile } from "@/lib/songs";
 import MarketplaceModal from "./MarketplaceModal";
 import SongForm, { SongFormValues } from "./SongForm";
+import AsyncButton from "./AsyncButton";
 import { MINI, MINI_ON, PlayBtn, Preview } from "./song-ui";
 
 type Tab = "default" | "mine" | "saved";
@@ -175,7 +176,7 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd }: Props)
               {table === "songs" && !!s.saveCount && ` · ${s.saveCount} saved`}
             </p>
           </div>
-          <PlayBtn active={preview.playing === `lib:${s.id}`} onClick={() =>
+          <PlayBtn active={preview.playing === `lib:${s.id}`} loading={preview.loadingKey === `lib:${s.id}`} onClick={() =>
               preview.toggle(`lib:${s.id}`, s.audioUrl, {
                 title: s.title,
                 artist: s.artist,
@@ -187,9 +188,9 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd }: Props)
             } />
         </div>
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <button type="button" className={added ? MINI_ON : MINI} disabled={added} onClick={() => (table ? onAdd([s]) : addDefault(s))}>
+          <AsyncButton className={added ? MINI_ON : MINI} disabled={added} minMs={400} onClick={() => (table ? onAdd([s]) : addDefault(s))}>
             {added ? "In playlist ✓" : <><Plus className="h-3.5 w-3.5" /> Add to playlist</>}
-          </button>
+          </AsyncButton>
           {table && (
             <button
               type="button"
@@ -260,9 +261,9 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd }: Props)
         <div className="mt-3">
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="text-xs text-pink-600">Play a song to hear it, then add it with one click.</p>
-            <button type="button" className={MINI} disabled={allDefaultsAdded} onClick={addAllDefaults}>
+            <AsyncButton className={MINI} disabled={allDefaultsAdded} minMs={400} onClick={addAllDefaults}>
               <Plus className="h-3.5 w-3.5" /> {allDefaultsAdded ? "All added" : "Add all"}
-            </button>
+            </AsyncButton>
           </div>
           <ul className="space-y-2">
             {DEFAULT_SONGS.map((s) => renderRow(s))}

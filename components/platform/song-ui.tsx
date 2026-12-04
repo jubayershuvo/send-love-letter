@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronUp, Pause, Play, X } from "lucide-react";
+import Spinner from "./Spinner";
 import type { LyricLine } from "@/data/config";
 import { parseLyrics } from "@/lib/extras";
 
@@ -33,6 +34,8 @@ export function usePreview() {
   const fetchId = useRef(0);
   const [current, setCurrent] = useState<{ key: string; meta: PreviewMeta } | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  /** key of the song that was clicked and is still buffering */
+  const [loadingKey, setLoadingKey] = useState<string | null>(null);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [lyrics, setLyrics] = useState<LyricLine[]>([]);
@@ -62,10 +65,17 @@ export function usePreview() {
     if (!a || !src) return;
     // same song: pause / resume
     if (current?.key === key) {
-      if (a.paused) a.play().catch(() => setIsPlaying(false));
+      if (a.paused) {
+        setLoadingKey(key);
+        a.play().catch(() => {
+          setIsPlaying(false);
+          setLoadingKey(null);
+        });
+      }
       else a.pause();
       return;
     }
+    setLoadingKey(key);
     const m = meta ?? { title: "Preview" };
     const id = ++fetchId.current;
     a.src = src;
@@ -82,7 +92,10 @@ export function usePreview() {
         })
         .catch(() => {});
     }
-    a.play().catch(() => setIsPlaying(false));
+    a.play().catch(() => {
+      setIsPlaying(false);
+      setLoadingKey(null);
+    });
   };
 
   /** Stop and hide the bottom card. */
@@ -91,6 +104,7 @@ export function usePreview() {
     audioRef.current?.pause();
     setCurrent(null);
     setIsPlaying(false);
+    setLoadingKey(null);
   };
 
   const seek = (t: number) => {
@@ -110,9 +124,16 @@ export function usePreview() {
       <audio
         ref={audioRef}
         onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
+        onPlaying={() => setLoadingKey(null)}
+        onPause={() => {
+          setIsPlaying(false);
+          setLoadingKey(null);
+        }}
         onEnded={() => setIsPlaying(false)}
-        onError={() => setIsPlaying(false)}
+        onError={() => {
+          setIsPlaying(false);
+          setLoadingKey(null);
+        }}
         onTimeUpdate={() => audioRef.current && setTime(audioRef.current.currentTime)}
         onLoadedMetadata={() => audioRef.current && setDuration(audioRef.current.duration || 0)}
       />
@@ -139,6 +160,8 @@ export function usePreview() {
     /** key of the song that is playing right now (null when paused / nothing) */
     playing: isPlaying && current ? current.key : null,
     /** true while the bottom card is visible */
+    /** key of the song that was clicked and is still loading */
+    loadingKey,
     hasBar: !!current,
     toggle,
     stop,
@@ -306,7 +329,7 @@ function PreviewBar({
   );
 }
 
-export function PlayBtn({ active, onClick, disabled }: { active: boolean; onClick: () => void; disabled?: boolean }) {
+export function PlayBtn({ active, onClick, disabled, loading }: { active: boolean; onClick: () => void; disabled?: boolean; loading?: boolean }) {
   return (
     <button
       type="button"
@@ -315,7 +338,7 @@ export function PlayBtn({ active, onClick, disabled }: { active: boolean; onClic
       title={active ? "Pause preview" : "Play preview"}
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pink-500 text-white shadow disabled:opacity-40 cursor-pointer"
     >
-      {active ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
+      {loading ? <Spinner className="h-4 w-4" /> : active ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
     </button>
   );
 }

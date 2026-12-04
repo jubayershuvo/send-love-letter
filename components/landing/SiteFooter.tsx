@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/platform/LoadingLink";
 import { SITE } from "@/data/site";
 
 export default function SiteFooter() {

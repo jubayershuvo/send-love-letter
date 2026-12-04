@@ -1,6 +1,7 @@
 
 "use client";
 
+import AsyncButton from "./AsyncButton";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Copy, Download, Share2, X } from "lucide-react";
@@ -286,10 +287,10 @@ export default function QrModal({
             md:grid-cols-3
           ">
             {/* Download */}
-            <button
-              type="button"
+            <AsyncButton
               onClick={download}
-              disabled={!ready}
+              minMs={600}
+              loading={!ready}
               className="
                 flex min-h-12
                 items-center justify-center gap-2
@@ -307,12 +308,12 @@ export default function QrModal({
             >
               <Download size={18} />
               Download QR
-            </button>
+            </AsyncButton>
 
             {/* Copy Link */}
-            <button
-              type="button"
+            <AsyncButton
               onClick={copyLink}
+              minMs={400}
               className="
                 flex min-h-12
                 items-center justify-center gap-2
@@ -328,14 +329,14 @@ export default function QrModal({
             >
               <Copy size={18} />
               {copied ? "Copied ✓" : "Copy link"}
-            </button>
+            </AsyncButton>
 
             {/* Share */}
             {canShare && (
-              <button
-                type="button"
-                onClick={share}
-                disabled={!ready}
+              <AsyncButton
+                  onClick={share}
+                minMs={400}
+                loading={!ready}
                 className="
                   flex min-h-12
                   items-center justify-center gap-2
@@ -353,7 +354,7 @@ export default function QrModal({
               >
                 <Share2 size={18} />
                 Share
-              </button>
+              </AsyncButton>
             )}
           </div>
 

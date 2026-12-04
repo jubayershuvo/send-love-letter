@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/platform/LoadingLink";
 import FloatingHearts from "@/components/FloatingHearts";
 import { BTN, BTN_LIGHT, CARD } from "@/components/platform/ui";
 
