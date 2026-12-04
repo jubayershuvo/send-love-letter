@@ -22,8 +22,8 @@ async function load(username: string, slug: string): Promise<SurpriseData | null
   const defaultPhoto = (g: string | null) => (g === "male" ? "/assets/boy.jpg" : "/assets/girl.jpg");
   const senderPhoto = row.sender_photo || defaultPhoto(senderGender);
   const receiverPhoto = row.receiver_photo || defaultPhoto(receiverGender);
-  // Female photo on the left, male on the right. Same gender: sender on the left.
-  const swap = senderGender === "male" && receiverGender === "female";
+  // Lock screen layout (any gender): the receiver's photo is the TOP frame ("rightPhoto"),
+  // the sender's own photo ("Your photo") is the BOTTOM frame ("leftPhoto").
   // Custom flowers / songs. If the SQL migration was not run yet this simply returns nothing.
   const { data: extrasRaw } = await supabase.rpc("get_public_surprise_extras", {
     p_username: username,
@@ -38,8 +38,8 @@ async function load(username: string, slug: string): Promise<SurpriseData | null
     slug: slug.toLowerCase(),
     recipientName: row.recipient_name,
     senderName: row.sender_name,
-    leftPhoto: swap ? receiverPhoto : senderPhoto,
-    rightPhoto: swap ? senderPhoto : receiverPhoto,
+    leftPhoto: senderPhoto, // bottom frame: your photo
+    rightPhoto: receiverPhoto, // top frame: receiver photo
     codeLength: row.code_length,
     hint: row.hint || null,
     letterParagraphs: paragraphs && paragraphs.length ? paragraphs : null,

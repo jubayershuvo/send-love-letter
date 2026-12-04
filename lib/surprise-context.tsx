@@ -9,8 +9,8 @@ export interface SurpriseData {
   slug: string;
   recipientName: string;
   senderName: string | null;
-  leftPhoto: string; // female photo
-  rightPhoto: string; // male photo
+  leftPhoto: string; // sender photo ("Your photo"): BOTTOM frame on the lock screen
+  rightPhoto: string; // receiver photo: TOP frame on the lock screen
   codeLength: number;
   hint: string | null;
   /** null = use the default letter */

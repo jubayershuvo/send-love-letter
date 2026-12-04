@@ -134,7 +134,7 @@ export const config: LoveConfig = {
   // 🎁 2. SURPRISES HUB (UNLOCKED DASHBOARD)
   surprisesHub: {
     bannerImage: "/assets/unlocked-banner.png",
-    title: "You Unlocked Surprises",
+    title: "You Unlocked Surprise",
     subtitle: "Tap the gift to begin",
     giftImage: "/assets/gift-box-clean.png",
     lockButtonLabel: "Lock screen",
