@@ -19,10 +19,10 @@ export interface SurpriseRow {
   passcode: string;
 }
 
-export default function SurpriseList({ username, rows }: { username: string; rows: SurpriseRow[] }) {
+export default function SurpriseList({ username, rows, autoShareSlug }: { username: string; rows: SurpriseRow[]; autoShareSlug?: string }) {
   const router = useRouter();
   const [copied, setCopied] = useState<string | null>(null);
-  const [qrRow, setQrRow] = useState<SurpriseRow | null>(null);
+  const [qrRow, setQrRow] = useState<SurpriseRow | null>(() => (autoShareSlug ? rows.find((r) => r.slug === autoShareSlug) ?? null : null));
 
   const linkFor = (slug: string) => `${window.location.origin}/${username}/${slug}`;
 

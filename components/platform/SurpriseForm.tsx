@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { resizeImage, slugify } from "@/lib/form-utils";
 import { config } from "@/data/config";
+import { clearReply, readReply } from "@/lib/reply";
 import { Extras, FlowerExtra, TrackExtra, parseLyrics } from "@/lib/extras";
 import GenderPicker, { Gender } from "./GenderPicker";
 import FlowerEditor, { EditableFlower, defaultFlowers } from "./FlowerEditor";
@@ -136,6 +137,19 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // "Reply" flow: pre-fill the form for the person who sent the surprise.
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  useEffect(() => {
+    if (initial) return;
+    const r = readReply();
+    if (!r) return;
+    setReplyTo(r.name);
+    setName(r.name);
+    setSlug(slugify(r.name));
+    if (r.gender) setReceiverGender(r.gender);
+    if (r.from) setFrom(r.from);
+  }, [initial]);
+
   const onName = (v: string) => {
     setName(v);
     if (!slugTouched) setSlug(slugify(v));
@@ -236,7 +250,13 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
         setSaving(false);
         return;
       }
-      router.push("/dashboard");
+      if (replyTo) {
+        // open the share window (link + QR) for the new reply
+        clearReply();
+        router.push(`/dashboard?share=${encodeURIComponent(slug)}`);
+      } else {
+        router.push("/dashboard");
+      }
       router.refresh();
     } catch (e) {
       console.error(e);
@@ -254,6 +274,12 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
         <h1 className="text-2xl font-bold text-pink-800">
           {step === 1 ? (initial ? "Edit surprise" : "New surprise") : STEP_TITLES[step]}
         </h1>
+
+        {step === 1 && replyTo && (
+          <p className="mt-3 rounded-xl bg-pink-50 px-3 py-2 text-sm text-pink-700">
+            💌 Replying to <b>{replyTo}</b>. Make your own surprise, then share the link with them.
+          </p>
+        )}
 
         {step === 1 && (
           <div className="mt-5 space-y-4">

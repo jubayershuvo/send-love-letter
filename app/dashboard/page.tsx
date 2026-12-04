@@ -3,12 +3,14 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import UsernameForm from "@/components/platform/UsernameForm";
 import SignOutButton from "@/components/platform/SignOutButton";
+import ReplyRedirect from "@/components/platform/ReplyRedirect";
 import SurpriseList, { SurpriseRow } from "@/components/platform/SurpriseList";
 import { BTN, CARD } from "@/components/platform/ui";
 
 export const dynamic = "force-dynamic";
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ share?: string }> }) {
+  const { share } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -25,6 +27,7 @@ export default async function Dashboard() {
 
   return (
     <main className="min-h-screen flex items-start justify-center p-3 pt-6 sm:p-4 sm:pt-10">
+      <ReplyRedirect />
       <div className={CARD}>
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
@@ -40,7 +43,7 @@ export default async function Dashboard() {
           </Link>
         </div>
 
-        <SurpriseList username={profile.username} rows={(rows ?? []) as SurpriseRow[]} />
+        <SurpriseList username={profile.username} rows={(rows ?? []) as SurpriseRow[]} autoShareSlug={share} />
       </div>
     </main>
   );

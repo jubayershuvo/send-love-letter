@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Heart, Mail, RotateCcw, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Heart, Mail, MessageCircleHeart, RotateCcw, Sparkles } from "lucide-react";
+import Spinner from "./platform/Spinner";
+import { startReply } from "@/lib/reply";
 import NavArrow from "./NavArrow";
 import { config } from "@/data/config";
 import { fireConfetti } from "@/lib/utils";
@@ -28,6 +31,20 @@ export default function LetterView({ onBack, onRestart }: LetterViewProps) {
         senderName: surprise.senderName ? `${surprise.senderName} 💖` : config.letter.senderName,
       }
     : config.letter;
+
+  const router = useRouter();
+  const [replying, setReplying] = useState(false);
+  // Receiver taps Reply -> sign in -> make a surprise for the sender -> share its link.
+  const handleReply = () => {
+    if (!surprise || replying) return;
+    setReplying(true);
+    startReply({
+      name: surprise.senderName || surprise.username,
+      gender: surprise.senderGender,
+      from: surprise.recipientName,
+    });
+    router.push("/login");
+  };
 
   const [isOpen, setIsOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
@@ -102,6 +119,19 @@ export default function LetterView({ onBack, onRestart }: LetterViewProps) {
               <RotateCcw className="w-3.5 h-3.5 text-rose-800" />
               <span>Replay</span>
             </motion.button>
+            {surprise && (
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={handleReply}
+                disabled={replying}
+                title="Reply with your own surprise"
+                className={`${PILL_MOBILE} !bg-pink-500 !text-white !border-pink-500`}
+              >
+                {replying ? <Spinner className="w-3.5 h-3.5" /> : <MessageCircleHeart className="w-3.5 h-3.5" />}
+                <span>Reply</span>
+              </motion.button>
+            )}
           </div>
         </div>
 
@@ -327,6 +357,19 @@ export default function LetterView({ onBack, onRestart }: LetterViewProps) {
             <RotateCcw className="w-4 h-4" />
             <span>Replay</span>
           </motion.button>
+          {surprise && (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleReply}
+              disabled={replying}
+              title="Reply with your own surprise"
+              className={`${PILL_DESKTOP} !bg-pink-500 !text-white !border-pink-500`}
+            >
+              {replying ? <Spinner className="w-4 h-4" /> : <MessageCircleHeart className="w-4 h-4" />}
+              <span>Reply</span>
+            </motion.button>
+          )}
         </div>
 
         <AnimatePresence mode="wait">
