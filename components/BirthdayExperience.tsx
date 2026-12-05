@@ -18,6 +18,7 @@ export default function BirthdayExperience({ view }: { view: BirthdayView }) {
       config={config}
       username={view.username}
       slug={view.slug}
+      template="birthday"
       reply={reply}
     />
   );

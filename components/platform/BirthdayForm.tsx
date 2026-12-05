@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "@/components/platform/LoadingLink";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { resizeImage, slugify } from "@/lib/form-utils";
+import { mapPool, resizeImage, slugify } from "@/lib/form-utils";
 import {
   BALANCE_ROWS,
   BirthdayData,
@@ -239,11 +239,13 @@ export default function BirthdayForm({
     try {
       const supabase = createClient();
 
+      // up to 100 photos: upload 4 at a time, keep the order
+      const imgs = await mapPool(photos, 4, async (p) => (p.file ? await upload(supabase, p.file) : p.url));
       const memories: BirthdayData["memories"] = [];
-      for (const p of photos) {
-        const img = p.file ? await upload(supabase, p.file) : p.url;
+      photos.forEach((p, i) => {
+        const img = imgs[i];
         if (img) memories.push({ img, caption: p.caption.trim() });
-      }
+      });
 
       const t = tracks[0];
       const data: BirthdayData = {
@@ -285,7 +287,7 @@ export default function BirthdayForm({
         console.error("Save failed:", { code: c, message, details, hint: h });
         setError(
           c === "23505"
-            ? "You already use that path. Go back and pick another."
+            ? "You already use that path in this template. Go back and pick another (other templates can reuse it)."
             : c === "42703" || c === "PGRST204" || c === "23514" || /template|passcode/i.test(message)
               ? `Database not up to date: run supabase/schema.sql again in the Supabase SQL Editor. (${message})`
               : c === "42501"
@@ -295,7 +297,7 @@ export default function BirthdayForm({
         setSaving(false);
         return;
       }
-      router.push(initial ? "/dashboard" : `/dashboard?share=${encodeURIComponent(slug)}`);
+      router.push(initial ? "/dashboard/template/birthday" : `/dashboard/template/birthday?share=${encodeURIComponent(slug)}`);
       router.refresh();
     } catch (e) {
       console.error(e);
@@ -305,7 +307,7 @@ export default function BirthdayForm({
   };
 
   return (
-    <main className="min-h-screen flex items-start justify-center p-4 pt-10">
+    <main className="flex items-start justify-center">
       <div className={CARD}>
         <p className="text-xs font-semibold text-pink-500">🎂 Birthday letter · Step {step} of 4</p>
         <h1 className="text-2xl font-bold text-pink-800">
@@ -551,8 +553,8 @@ export default function BirthdayForm({
               <button type="button" className={BTN} onClick={goNext}>
                 Next: messages →
               </button>
-              <Link href={initial ? "/dashboard" : "/dashboard/new"} className={BTN_LIGHT}>
-                {initial ? "Cancel" : "← Templates"}
+              <Link href="/dashboard/template/birthday" className={BTN_LIGHT}>
+                Cancel
               </Link>
             </>
           )}

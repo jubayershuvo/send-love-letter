@@ -8,7 +8,7 @@ import { takePendingReply } from "@/lib/reply";
 export default function ReplyRedirect() {
   const router = useRouter();
   useEffect(() => {
-    if (takePendingReply()) router.replace("/dashboard/new?template=love");
+    if (takePendingReply()) router.replace("/dashboard/template/love/new");
   }, [router]);
   return null;
 }

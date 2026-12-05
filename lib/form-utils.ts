@@ -22,3 +22,20 @@ export async function resizeImage(file: File, max = 900): Promise<Blob> {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not process image"))), "image/jpeg", 0.85),
   );
 }
+
+/**
+ * Run `fn` over `items` with at most `limit` running at once, keeping the result order.
+ * Used to upload up to 100 photos without opening 100 connections (or waiting for them one by one).
+ */
+export async function mapPool<T, R>(items: T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i], i);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
+}

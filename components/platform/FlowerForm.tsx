@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "@/components/platform/LoadingLink";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { resizeImage, slugify } from "@/lib/form-utils";
+import { mapPool, resizeImage, slugify } from "@/lib/form-utils";
 import { FLOWER_DEFAULT_LETTER, FlowerData, MAX_FLOWER_PHOTOS, defaultFlower } from "@/lib/flower";
 import type { Extras } from "@/lib/extras";
 import SongsEditor, { EditableTrack, validateTracks } from "./SongsEditor";
@@ -187,11 +187,9 @@ export default function FlowerForm({
       const supabase = createClient();
 
       const centreImage = centre ? (centre.file ? await upload(supabase, centre.file) : centre.url) : "";
-      const photoUrls: string[] = [];
-      for (const p of photos) {
-        const u = p.file ? await upload(supabase, p.file) : p.url;
-        if (u) photoUrls.push(u);
-      }
+      // up to 100 photos: upload 4 at a time, keep the order
+      const uploaded = await mapPool(photos, 4, async (p) => (p.file ? await upload(supabase, p.file) : p.url));
+      const photoUrls: string[] = uploaded.filter((u): u is string => !!u);
 
       const t = tracks[0];
       const data: FlowerData = {
@@ -229,7 +227,7 @@ export default function FlowerForm({
         console.error("Save failed:", { code: c, message, details, hint: h });
         setError(
           c === "23505"
-            ? "You already use that path. Go back and pick another."
+            ? "You already use that path in this template. Go back and pick another (other templates can reuse it)."
             : c === "42703" || c === "PGRST204" || c === "23514" || /template/i.test(message)
               ? `Database not up to date: run supabase/schema.sql again in the Supabase SQL Editor. (${message})`
               : c === "42501"
@@ -239,7 +237,7 @@ export default function FlowerForm({
         setSaving(false);
         return;
       }
-      router.push(initial ? "/dashboard" : `/dashboard?share=${encodeURIComponent(slug)}`);
+      router.push(initial ? "/dashboard/template/flower" : `/dashboard/template/flower?share=${encodeURIComponent(slug)}`);
       router.refresh();
     } catch (e) {
       console.error(e);
@@ -249,7 +247,7 @@ export default function FlowerForm({
   };
 
   return (
-    <main className="min-h-screen flex items-start justify-center p-4 pt-10">
+    <main className="flex items-start justify-center">
       <div className={CARD}>
         <p className="text-xs font-semibold text-pink-500">🌸 Flower gift · Step {step} of 4</p>
         <h1 className="text-2xl font-bold text-pink-800">
@@ -443,8 +441,8 @@ export default function FlowerForm({
               <button type="button" className={BTN} onClick={goNext}>
                 Next: texts →
               </button>
-              <Link href={initial ? "/dashboard" : "/dashboard/new"} className={BTN_LIGHT}>
-                {initial ? "Cancel" : "← Templates"}
+              <Link href="/dashboard/template/flower" className={BTN_LIGHT}>
+                Cancel
               </Link>
             </>
           )}

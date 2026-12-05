@@ -45,6 +45,7 @@ export default function KeypadLock({ onUnlock, anyCode = false }: KeypadLockProp
           p_username: surprise.username,
           p_slug: surprise.slug,
           p_code: value,
+          p_template: "love",
         });
         ok = data === true;
       } else {

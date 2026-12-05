@@ -7,7 +7,7 @@ type Params = { params: Promise<{ username: string; slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { username, slug } = await params;
-  return surpriseMetadata(username, slug);
+  return surpriseMetadata(username, slug, "love");
 }
 
 export default async function Page({ params }: Params) {

@@ -242,7 +242,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
         const c = result.error.code;
         setError(
           c === "23505"
-            ? "You already use that path. Go back and pick another."
+            ? "You already use that path in this template. Go back and pick another (other templates can reuse it)."
             : c === "42703" || c === "PGRST204"
               ? "Database not up to date: run supabase/schema.sql again in the Supabase SQL Editor."
               : `Could not save: ${result.error.message}`,
@@ -253,9 +253,9 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
       if (replyTo) {
         // open the share window (link + QR) for the new reply
         clearReply();
-        router.push(`/dashboard?share=${encodeURIComponent(slug)}`);
+        router.push(`/dashboard/template/love?share=${encodeURIComponent(slug)}`);
       } else {
-        router.push("/dashboard");
+        router.push("/dashboard/template/love");
       }
       router.refresh();
     } catch (e) {
@@ -268,7 +268,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
   const label = "text-sm font-semibold text-pink-800";
 
   return (
-    <main className="min-h-screen flex items-start justify-center p-4 pt-10">
+    <main className="flex items-start justify-center">
       <div className={CARD}>
         <p className="text-xs font-semibold text-pink-500">Step {step} of 4</p>
         <h1 className="text-2xl font-bold text-pink-800">
@@ -385,7 +385,7 @@ export default function SurpriseForm({ userId, username, senderGender, initial }
               <button type="button" className={BTN} onClick={goNext}>
                 Next: flowers →
               </button>
-              <Link href="/dashboard" className={BTN_LIGHT}>
+              <Link href="/dashboard/template/love" className={BTN_LIGHT}>
                 Cancel
               </Link>
             </>

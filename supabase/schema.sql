@@ -279,3 +279,76 @@ grant execute on function public.get_public_surprise(text, text) to anon, authen
 
 -- Refresh the API schema cache
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- The same path can be used once PER TEMPLATE, e.g. /jubayer/love/akash and /jubayer/flower/akash
+-- (safe to re-run). Unique = owner + template + path instead of owner + path.
+-- =====================================================================
+do $$
+declare c record;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.surprises'::regclass and contype = 'u'
+      and pg_get_constraintdef(oid) = 'UNIQUE (owner_id, slug)'
+  loop
+    execute format('alter table public.surprises drop constraint %I', c.conname);
+  end loop;
+end $$;
+alter table public.surprises drop constraint if exists surprises_owner_template_slug_key;
+alter table public.surprises add constraint surprises_owner_template_slug_key unique (owner_id, template, slug);
+
+-- Public lookups now also take the template of the link (null = any, Love Letter first).
+drop function if exists public.get_public_surprise(text, text);
+drop function if exists public.get_public_surprise(text, text, text);
+create function public.get_public_surprise(p_username text, p_slug text, p_template text default null)
+returns table (
+  recipient_name text, sender_name text, sender_gender text, receiver_gender text,
+  sender_photo text, receiver_photo text, hint text, letter_text text, code_length int,
+  template text
+)
+language sql stable security definer set search_path = public as $$
+  select s.recipient_name, s.sender_name, p.gender, s.receiver_gender,
+         s.sender_photo, s.receiver_photo, s.hint, s.letter_text, char_length(s.passcode),
+         s.template
+  from public.surprises s
+  join public.profiles p on p.id = s.owner_id
+  where p.username = lower(p_username) and s.slug = lower(p_slug)
+    and (p_template is null or s.template = p_template)
+  order by (s.template = 'love') desc
+  limit 1;
+$$;
+
+drop function if exists public.get_public_surprise_extras(text, text);
+drop function if exists public.get_public_surprise_extras(text, text, text);
+create function public.get_public_surprise_extras(p_username text, p_slug text, p_template text default null)
+returns jsonb
+language sql stable security definer set search_path = public as $$
+  select s.extras
+  from public.surprises s
+  join public.profiles p on p.id = s.owner_id
+  where p.username = lower(p_username) and s.slug = lower(p_slug)
+    and (p_template is null or s.template = p_template)
+  order by (s.template = 'love') desc
+  limit 1;
+$$;
+
+drop function if exists public.verify_surprise(text, text, text);
+drop function if exists public.verify_surprise(text, text, text, text);
+create function public.verify_surprise(p_username text, p_slug text, p_code text, p_template text default null)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1
+    from public.surprises s
+    join public.profiles p on p.id = s.owner_id
+    where p.username = lower(p_username) and s.slug = lower(p_slug) and s.passcode = p_code
+      and (p_template is null or s.template = p_template)
+  );
+$$;
+
+grant execute on function public.get_public_surprise(text, text, text) to anon, authenticated;
+grant execute on function public.get_public_surprise_extras(text, text, text) to anon, authenticated;
+grant execute on function public.verify_surprise(text, text, text, text) to anon, authenticated;
+
+notify pgrst, 'reload schema';

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { startReply } from "@/lib/reply";
+import type { Template } from "@/lib/birthday";
 
 /**
  * Plays a template that lives in its own page under /public (an iframe, so its styles never clash
@@ -16,6 +17,7 @@ export default function PlayerFrame({
   config,
   username,
   slug,
+  template,
   reply,
 }: {
   src: string;
@@ -24,6 +26,8 @@ export default function PlayerFrame({
   config: unknown;
   username: string;
   slug: string;
+  /** the same path can exist in several templates, so the code check names the template too */
+  template: Template;
   /** who the Reply flow is for: the sender, signed by the receiver */
   reply: { name: string; gender: "male" | "female" | null; from: string };
 }) {
@@ -44,6 +48,7 @@ export default function PlayerFrame({
           p_username: username,
           p_slug: slug,
           p_code: String(msg.code ?? ""),
+          p_template: template,
         });
         win.postMessage({ type: "bdy-verify-result", id: msg.id, ok: data === true }, window.location.origin);
       } else if (msg.type === "bdy-reply") {
@@ -54,7 +59,7 @@ export default function PlayerFrame({
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [config, router, username, slug, reply]);
+  }, [config, router, username, slug, template, reply]);
 
   return (
     <iframe

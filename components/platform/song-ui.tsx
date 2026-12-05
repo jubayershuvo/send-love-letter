@@ -214,7 +214,7 @@ function PreviewBar({
   }, [idx, open, lyrics]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[70] flex justify-center px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:px-4 sm:pb-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[70] flex justify-center px-2 pb-2 sm:px-4 md:bottom-0 md:pb-4">
       <div className="pointer-events-auto relative w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-neutral-900/95 text-white shadow-[0_10px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl">
         {/* ---- mini player row (always visible) ---- */}
         <div className="flex items-center gap-3 p-2.5 pb-3">

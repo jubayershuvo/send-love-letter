@@ -26,8 +26,8 @@ function resolve(p: { username: string; slug: string; name: string }) {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const p = await params;
-  resolve(p);
-  return surpriseMetadata(p.username, p.name);
+  const template = resolve(p);
+  return surpriseMetadata(p.username, p.name, template);
 }
 
 export default async function Page({ params }: Params) {

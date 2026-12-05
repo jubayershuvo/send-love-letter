@@ -25,7 +25,7 @@ export interface FlowerData {
   song: FlowerSong | null;
 }
 
-export const MAX_FLOWER_PHOTOS = 10;
+export const MAX_FLOWER_PHOTOS = 100;
 
 export const FLOWER_DEFAULT_LETTER = `To My Dearest,
 

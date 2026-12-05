@@ -18,6 +18,7 @@ export default function FlowerExperience({ view }: { view: FlowerView }) {
       config={config}
       username={view.username}
       slug={view.slug}
+      template="flower"
       reply={reply}
     />
   );

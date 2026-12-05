@@ -2,7 +2,13 @@
  * "Birthday letter" template: everything the creator can customise.
  * Stored in surprises.extras.birthday (the lock code, name, hint and letter use the normal columns).
  */
-export type Template = "love" | "birthday" | "flower";
+/**
+ * THE list of templates. To add one, add its key here, then TypeScript points at everything else
+ * that needs an entry (TEMPLATES and TEMPLATE_PATH below, TEMPLATE_FORMS in components/platform/template-forms.tsx).
+ * The dashboard nav, overview and list pages build themselves from this list.
+ */
+export const TEMPLATE_KEYS = ["love", "birthday", "flower"] as const;
+export type Template = (typeof TEMPLATE_KEYS)[number];
 
 export const TEMPLATES: Record<Template, { label: string; emoji: string; blurb: string }> = {
   love: { label: "Love Letter", emoji: "💌", blurb: "Lock code, flowers, songs with lyrics and your own letter." },
@@ -18,7 +24,7 @@ export const TEMPLATES: Record<Template, { label: string; emoji: string; blurb: 
   },
 };
 
-export const isTemplate = (v: unknown): v is Template => v === "love" || v === "birthday" || v === "flower";
+export const isTemplate = (v: unknown): v is Template => typeof v === "string" && (TEMPLATE_KEYS as readonly string[]).includes(v);
 
 /** The template part of a share link. */
 export const TEMPLATE_PATH: Record<Template, string> = { love: "love", birthday: "birthday-wish", flower: "flower" };
@@ -64,7 +70,7 @@ export interface BirthdayData {
   song: BirthdaySong | null;
 }
 
-export const MAX_MEMORIES = 6;
+export const MAX_MEMORIES = 100;
 export const BALANCE_ROWS = 4;
 
 export const DEFAULT_LETTER = `Today is not just another year added to your life. It is a reminder of how lucky this world is to have you in it.

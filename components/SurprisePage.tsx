@@ -14,11 +14,13 @@ type Loaded =
   | { template: "birthday"; data: BirthdayView }
   | { template: "flower"; data: FlowerView };
 
-async function load(username: string, slug: string): Promise<Loaded | null> {
+/** `wanted` = template named in the link (null = any). The same path can exist once per template. */
+async function load(username: string, slug: string, wanted: Template | null): Promise<Loaded | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("get_public_surprise", {
     p_username: username,
     p_slug: slug,
+    p_template: wanted,
   });
   const row = Array.isArray(data) ? data[0] : data;
   if (error || !row) return null;
@@ -31,6 +33,7 @@ async function load(username: string, slug: string): Promise<Loaded | null> {
   const { data: extrasRaw } = await supabase.rpc("get_public_surprise_extras", {
     p_username: username,
     p_slug: slug,
+    p_template: template,
   });
   const extras = normalizeExtras(extrasRaw);
 
@@ -94,8 +97,13 @@ async function load(username: string, slug: string): Promise<Loaded | null> {
   };
 }
 
-export async function surpriseMetadata(username: string, slug: string): Promise<Metadata> {
-  const s = await load(username, slug);
+/** The surprise the link names; if that template has no such path, the one that does (it gets forwarded). */
+async function loadBest(username: string, slug: string, expected?: Template): Promise<Loaded | null> {
+  return (await load(username, slug, expected ?? "love")) ?? (await load(username, slug, null));
+}
+
+export async function surpriseMetadata(username: string, slug: string, expected?: Template): Promise<Metadata> {
+  const s = await loadBest(username, slug, expected);
   if (!s) return { title: "Surprise not found" };
   return {
     title:
@@ -120,7 +128,7 @@ export default async function SurprisePage({
   slug: string;
   expected?: Template;
 }) {
-  const s = await load(username, slug);
+  const s = await loadBest(username, slug, expected);
   if (!s) notFound();
 
   // old links (no template in the URL) keep working for Love Letters

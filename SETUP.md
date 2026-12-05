@@ -51,3 +51,38 @@ Until it is run, Love Letters keep working and the Birthday letter form shows a 
 
 The Birthday letter player lives in `public/bday-player/` and the Flower gift player in `public/flower-player/` (plain HTML/JS, shown in an iframe). It receives all of its
 data (name, texts, photos, song) from the surprise; nothing personal is hard-coded there.
+
+## Dashboard pages
+
+The dashboard has a shared top nav (Overview, Love Letters, Birthday, Flower gifts, My Music) and one manage page per template.
+
+| Page | URL |
+| --- | --- |
+| Overview (counts, recent surprises) | `/dashboard` |
+| One template's list: share, QR, open, edit, delete, select + bulk delete | `/dashboard/template/<love \| birthday \| flower>` |
+| Create a surprise | `/dashboard/template/<template>/new` |
+| Edit a surprise | `/dashboard/template/<template>/<id>/edit` |
+| Your music: upload, edit, delete, saved songs, marketplace | `/dashboard/music` |
+
+The old URLs `/dashboard/new?template=...` and `/dashboard/<id>/edit` forward to the new ones.
+Birthday letter and Flower gift accept up to 100 photos each (`MAX_MEMORIES` in `lib/birthday.ts`, `MAX_FLOWER_PHOTOS` in `lib/flower.ts`).
+No SQL change is needed for any of this.
+
+## Adding a new template later
+
+The dashboard nav always has three entries (Overview, Templates, My Music). A new template only adds a row to the Templates menu, so the nav never gets crowded.
+
+1. `lib/birthday.ts`: add the key to `TEMPLATE_KEYS`, then fill `TEMPLATES` (label, emoji, blurb) and `TEMPLATE_PATH` (share link part). TypeScript errors until both are done.
+2. `components/platform/template-forms.tsx`: add its create / edit form to `TEMPLATE_FORMS` (same rule: TypeScript errors until it exists).
+3. Optional: a colour in `components/platform/template-theme.ts` (pink is used when missing).
+4. `supabase/schema.sql`: add the key to the `surprises_template_check` list and run it again.
+5. Visitor side: render it in `components/SurprisePage.tsx`, and add its QR look in `lib/qr.ts` / `QrModal.tsx` if you want a custom one.
+
+The overview cards, the Templates menu, the list pages and the new / edit routes need no other change.
+
+## Same path in different templates
+
+One person can reuse a path once per template: `/jubayer/love/akash` and `/jubayer/flower/akash` (and `/jubayer/birthday-wish/akash`) can all exist.
+Inside one template a path is still unique. **Run `supabase/schema.sql` again** for this: it changes the unique rule to owner + template + path
+and makes the public lookups and the lock-code check take the template of the link.
+Old Love Letter links `/<username>/<path>` keep working.
