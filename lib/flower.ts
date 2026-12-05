@@ -6,6 +6,10 @@ export interface FlowerSong {
   title: string;
   artist: string;
   url: string;
+  /** thumbnail (optional) */
+  cover?: string | null;
+  /** synced lyrics (optional) */
+  lyrics?: { time: number; text: string }[];
 }
 
 export interface FlowerData {
@@ -76,7 +80,20 @@ export function normalizeFlower(raw: unknown): FlowerData | null {
     photos,
     footerTitle: str(r.footerTitle, 80) || base.footerTitle,
     footerFrom: str(r.footerFrom, 80) || base.footerFrom,
-    song: songUrl ? { title: str(s?.title, 80), artist: str(s?.artist, 80), url: songUrl } : null,
+    song: songUrl
+      ? {
+          title: str(s?.title, 80),
+          artist: str(s?.artist, 80),
+          url: songUrl,
+          cover: str(s?.cover, 1000) || null,
+          lyrics: Array.isArray(s?.lyrics)
+            ? (s.lyrics as Record<string, unknown>[])
+                .map((l) => ({ time: Number(l?.time), text: str(l?.text, 300) }))
+                .filter((l) => Number.isFinite(l.time) && l.text)
+                .slice(0, 500)
+            : [],
+        }
+      : null,
   };
 }
 
@@ -106,7 +123,7 @@ export function toFlowerConfig(v: FlowerView) {
     footerTitle: d.footerTitle,
     footerFrom: d.footerFrom,
     hint: v.hint || "",
-    song: d.song ? { title: d.song.title, url: d.song.url } : null,
+    song: d.song ? { title: d.song.title, url: d.song.url, cover: d.song.cover ?? null } : null,
     canReply: true,
   };
 }

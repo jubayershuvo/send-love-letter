@@ -1,4 +1,4 @@
-import type { LyricLine } from "@/data/config";
+import { config, type LyricLine } from "@/data/config";
 import { MAX_AUDIO_MB, parseLyrics } from "@/lib/extras";
 import { resizeImage } from "@/lib/form-utils";
 import { createClient } from "@/lib/supabase/client";
@@ -65,4 +65,19 @@ export function dbMessage(e: unknown): string {
     return "Database not up to date: run supabase/schema.sql again in the Supabase SQL Editor.";
   }
   return err?.message || "Something went wrong. Please try again.";
+}
+
+/**
+ * Old surprises were saved without a thumbnail. Find it again from the song's audio link:
+ * the bundled default songs, then this account's uploads, then its saved songs.
+ */
+export async function findSongCover(supabase: Supabase, audioUrl: string): Promise<{ cover: string | null; lyrics: LyricLine[] } | null> {
+  const def = config.playlist.tracks.find((t) => t.audioUrl === audioUrl);
+  if (def?.albumCover) return { cover: def.albumCover, lyrics: [] };
+  for (const table of ["songs", "saved_songs"] as const) {
+    const { data } = await supabase.from(table).select("cover_url, lyrics").eq("audio_url", audioUrl).limit(1);
+    const r = data?.[0] as Record<string, unknown> | undefined;
+    if (r?.cover_url) return { cover: String(r.cover_url), lyrics: rowToSong({ id: "x", ...r }).lyrics };
+  }
+  return null;
 }

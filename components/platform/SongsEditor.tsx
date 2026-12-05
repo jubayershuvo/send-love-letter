@@ -107,7 +107,7 @@ export default function SongsEditor({ userId, tracks, onTracksChange, single = f
 
       {/* ============ PLAYLIST FOR THIS PERSON ============ */}
       <section>
-        <h2 className="text-lg font-bold text-pink-800">{single ? "🎶 Birthday song" : `🎶 Playlist for this person (${tracks.length})`}</h2>
+        <h2 className="text-lg font-bold text-pink-800">{single ? "🎶 Song" : `🎶 Playlist for this person (${tracks.length})`}</h2>
         <p className="text-sm text-pink-600">
           {single
             ? tracks.length

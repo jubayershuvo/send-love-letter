@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "@/components/platform/LoadingLink";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { findSongCover } from "@/lib/songs";
 import { mapPool, resizeImage, slugify } from "@/lib/form-utils";
 import {
   BALANCE_ROWS,
@@ -24,6 +25,7 @@ import {
   pinFromDate,
 } from "@/lib/birthday";
 import type { Extras } from "@/lib/extras";
+import { parseLyrics } from "@/lib/extras";
 import SongsEditor, { EditableTrack, validateTracks } from "./SongsEditor";
 import AsyncButton from "./AsyncButton";
 import { BTN, BTN_LIGHT, CARD, INPUT } from "./ui";
@@ -44,7 +46,7 @@ const STEP_TITLES: Record<Step, string> = {
   1: "",
   2: "Messages ✍️",
   3: "Photos & balance 📸",
-  4: "Birthday song 🎶",
+  4: "Song 🎶",
 };
 
 interface PhotoItem {
@@ -125,9 +127,9 @@ export default function BirthdayForm({
             title: saved.song.title,
             artist: saved.song.artist,
             audioUrl: saved.song.url,
-            cover: null,
+            cover: saved.song.cover ?? null,
             coverFile: null,
-            lyricsText: "",
+            lyricsText: saved.song.lyrics?.length ? JSON.stringify(saved.song.lyrics, null, 2) : "",
           },
         ]
       : [],
@@ -135,6 +137,23 @@ export default function BirthdayForm({
 
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  // Old surprises were saved without a thumbnail: look it up again from the song link.
+  useEffect(() => {
+    const t = tracks[0];
+    if (!t || t.cover || !t.audioUrl) return;
+    const url = t.audioUrl;
+    findSongCover(createClient(), url)
+      .then((m) => {
+        if (!m) return;
+        setTracks((prev) =>
+          prev.map((x) => (x.audioUrl === url && !x.cover && !x.coverFile ? { ...x, cover: m.cover, lyricsText: x.lyricsText || (m.lyrics.length ? JSON.stringify(m.lyrics, null, 2) : "") } : x)),
+        );
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   useEffect(
     () => () => {
@@ -248,6 +267,9 @@ export default function BirthdayForm({
       });
 
       const t = tracks[0];
+      // keep the old thumbnail unless a new file was picked
+      const songCover = t ? (t.coverFile ? await upload(supabase, t.coverFile) : t.cover) : null;
+      const songLyrics = t ? parseLyrics(t.lyricsText).lines : [];
       const data: BirthdayData = {
         date: derived!.date,
         age: derived!.age,
@@ -261,7 +283,7 @@ export default function BirthdayForm({
         balance: balance.map((b) => ({ label: b.label.trim(), pct: Math.round(Number(b.pct)) })),
         giftText: giftText.trim(),
         coupons: coupons.map((c) => c.trim()).filter(Boolean),
-        song: t && t.audioUrl ? { title: t.title.trim(), artist: t.artist.trim(), url: t.audioUrl } : null,
+        song: t && t.audioUrl ? { title: t.title.trim(), artist: t.artist.trim(), url: t.audioUrl, cover: songCover, lyrics: songLyrics } : null,
       };
 
       const values = {

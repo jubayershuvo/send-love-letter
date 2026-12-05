@@ -48,6 +48,10 @@ export interface BirthdaySong {
   title: string;
   artist: string;
   url: string;
+  /** thumbnail (optional) */
+  cover?: string | null;
+  /** synced lyrics (optional) */
+  lyrics?: { time: number; text: string }[];
 }
 
 export interface BirthdayData {
@@ -180,7 +184,20 @@ export function normalizeBirthday(raw: unknown): BirthdayData | null {
     balance: balance.length ? balance : base.balance,
     giftText: str(r.giftText, 1500) || base.giftText,
     coupons: coupons.length ? coupons : base.coupons,
-    song: songUrl ? { title: str(s?.title, 80), artist: str(s?.artist, 80), url: songUrl } : null,
+    song: songUrl
+      ? {
+          title: str(s?.title, 80),
+          artist: str(s?.artist, 80),
+          url: songUrl,
+          cover: str(s?.cover, 1000) || null,
+          lyrics: Array.isArray(s?.lyrics)
+            ? (s.lyrics as Record<string, unknown>[])
+                .map((l) => ({ time: Number(l?.time), text: str(l?.text, 300) }))
+                .filter((l) => Number.isFinite(l.time) && l.text)
+                .slice(0, 500)
+            : [],
+        }
+      : null,
   };
 }
 
@@ -217,7 +234,7 @@ export function toPlayerConfig(v: BirthdayView) {
     balance: d.balance.map((b) => ({ label: b.label, value: `${b.pct}%`, pct: b.pct })),
     giftParagraphs: splitParagraphs(d.giftText),
     coupons: d.coupons,
-    song: d.song ? { title: d.song.title, url: d.song.url } : null,
+    song: d.song ? { title: d.song.title, url: d.song.url, cover: d.song.cover ?? null } : null,
     canReply: true,
   };
 }
