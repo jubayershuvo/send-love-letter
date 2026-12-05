@@ -56,6 +56,9 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <Link href="/dashboard/new?template=birthday" className={`${BTN} w-full sm:w-auto`}>
             + 🎂 Birthday letter
           </Link>
+          <Link href="/dashboard/new?template=flower" className={`${BTN} w-full sm:w-auto`}>
+            + 🌸 Flower gift
+          </Link>
         </div>
 
         <SurpriseList username={profile.username} rows={(rows ?? []) as SurpriseRow[]} autoShareSlug={share} />

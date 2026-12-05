@@ -233,7 +233,7 @@ grant execute on function public.save_marketplace_song(uuid) to authenticated;
 -- =====================================================================
 alter table public.surprises add column if not exists template text not null default 'love';
 alter table public.surprises drop constraint if exists surprises_template_check;
-alter table public.surprises add constraint surprises_template_check check (template in ('love','birthday'));
+alter table public.surprises add constraint surprises_template_check check (template in ('love','birthday','flower'));
 
 -- Lock code: 4 digits for Love Letter, up to 8 for Birthday letter. NOT VALID = only new / changed rows.
 alter table public.surprises drop constraint if exists surprises_passcode_4_digits;

@@ -1,0 +1,43 @@
+/* additions for the editable version */
+.pk-hint {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1rem;
+  color: #6b1f3a;
+  margin: 2px 0 0;
+  max-width: 80%;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+}
+.music-toggle {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  z-index: 60;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid rgba(42, 90, 58, 0.18);
+  background: rgba(255, 255, 255, 0.6);
+  color: #6b1f3a;
+  font-size: 1.2rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.music-toggle.off { opacity: 0.55; text-decoration: line-through; }
+.reply-btn {
+  margin: 1.6rem auto 0;
+  display: block;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(107, 31, 58, 0.25);
+  background: rgba(255, 255, 255, 0.7);
+  color: #6b1f3a;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.reply-btn:disabled { opacity: 0.6; cursor: wait; }
+.photo-grid-section.empty { display: none; }

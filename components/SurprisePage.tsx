@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import LoveApp from "@/components/LoveApp";
 import BirthdayExperience from "@/components/BirthdayExperience";
+import FlowerExperience from "@/components/FlowerExperience";
+import { FlowerView, defaultFlower } from "@/lib/flower";
 import { SurpriseProvider, SurpriseData } from "@/lib/surprise-context";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeExtras } from "@/lib/extras";
@@ -9,7 +11,8 @@ import { BirthdayView, Template, defaultBirthday, isTemplate, surprisePath } fro
 
 type Loaded =
   | { template: "love"; data: SurpriseData }
-  | { template: "birthday"; data: BirthdayView };
+  | { template: "birthday"; data: BirthdayView }
+  | { template: "flower"; data: FlowerView };
 
 async function load(username: string, slug: string): Promise<Loaded | null> {
   const supabase = await createClient();
@@ -48,6 +51,22 @@ async function load(username: string, slug: string): Promise<Loaded | null> {
     };
   }
 
+  if (template === "flower") {
+    return {
+      template,
+      data: {
+        username: username.toLowerCase(),
+        slug: slug.toLowerCase(),
+        recipientName: row.recipient_name,
+        senderName: row.sender_name,
+        senderGender,
+        hint: row.hint || null,
+        letter: row.letter_text || null,
+        data: extras?.flower ?? defaultFlower(),
+      },
+    };
+  }
+
   const defaultPhoto = (g: string | null) => (g === "male" ? "/assets/boy.jpg" : "/assets/girl.jpg");
   const senderPhoto = row.sender_photo || defaultPhoto(senderGender);
   const receiverPhoto = row.receiver_photo || defaultPhoto(receiverGender);
@@ -82,7 +101,9 @@ export async function surpriseMetadata(username: string, slug: string): Promise<
     title:
       s.template === "birthday"
         ? `Happy Birthday ${s.data.recipientName} 🎂`
-        : `A Special Surprise For ${s.data.recipientName} 💖`,
+        : s.template === "flower"
+          ? `A gift of flowers for ${s.data.recipientName} 🌸`
+          : `A Special Surprise For ${s.data.recipientName} 💖`,
   };
 }
 
@@ -107,6 +128,7 @@ export default async function SurprisePage({
   if (s.template !== wanted) redirect(surprisePath(s.template, s.data.username, s.data.slug));
 
   if (s.template === "birthday") return <BirthdayExperience view={s.data} />;
+  if (s.template === "flower") return <FlowerExperience view={s.data} />;
   return (
     <SurpriseProvider value={s.data}>
       <LoveApp />

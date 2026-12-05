@@ -3,6 +3,7 @@ import Link from "@/components/platform/LoadingLink";
 import { createClient } from "@/lib/supabase/server";
 import SurpriseForm from "@/components/platform/SurpriseForm";
 import BirthdayForm from "@/components/platform/BirthdayForm";
+import FlowerForm from "@/components/platform/FlowerForm";
 import { BTN_LIGHT, CARD } from "@/components/platform/ui";
 import { TEMPLATES, Template } from "@/lib/birthday";
 
@@ -25,13 +26,17 @@ export default async function NewSurprise({ searchParams }: { searchParams: Prom
     return <BirthdayForm userId={user.id} username={profile.username} />;
   }
 
+  if (template === "flower") {
+    return <FlowerForm userId={user.id} username={profile.username} />;
+  }
+
   // no template chosen yet: pick one
   return (
     <main className="min-h-screen flex items-start justify-center p-4 pt-10">
       <div className={CARD}>
         <h1 className="text-2xl font-bold text-pink-800">Choose a template</h1>
         <p className="text-sm text-pink-600">Each template has its own form and its own list in your dashboard.</p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
           {(Object.keys(TEMPLATES) as Template[]).map((t) => (
             <Link
               key={t}

@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import SurpriseForm, { SurpriseInitial } from "@/components/platform/SurpriseForm";
 import BirthdayForm, { BirthdayInitial } from "@/components/platform/BirthdayForm";
+import FlowerForm, { FlowerInitial } from "@/components/platform/FlowerForm";
 import { normalizeExtras } from "@/lib/extras";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +27,15 @@ export default async function EditSurprise({ params }: { params: Promise<{ id: s
 
   // which template is it? (column only exists after the SQL migration)
   const { data: t } = await supabase.from("surprises").select("template").eq("id", id).maybeSingle();
+  if (t?.template === "flower") {
+    return (
+      <FlowerForm
+        userId={user.id}
+        username={profile.username}
+        initial={{ ...(row as Omit<FlowerInitial, "extras">), extras: normalizeExtras(row.extras) }}
+      />
+    );
+  }
   if (t?.template === "birthday") {
     return (
       <BirthdayForm

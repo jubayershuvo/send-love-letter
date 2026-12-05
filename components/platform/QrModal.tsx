@@ -26,6 +26,8 @@ export default function QrModal({
   onClose,
 }: Props) {
   const birthday = template === "birthday";
+  const flower = template === "flower";
+  const kind = birthday ? "birthday" : flower ? "flower" : "love";
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [mounted, setMounted] = useState(false);
@@ -77,7 +79,7 @@ export default function QrModal({
       url,
       recipient,
       siteName: SITE.name,
-      theme: birthday ? "birthday" : "love",
+      theme: kind,
     })
       .then(() => {
         if (!cancelled) setReady(true);
@@ -89,7 +91,7 @@ export default function QrModal({
     return () => {
       cancelled = true;
     };
-  }, [mounted, url, recipient, birthday]);
+  }, [mounted, url, recipient, kind]);
 
   // Convert canvas to PNG
   const toBlob = (): Promise<Blob | null> => {
@@ -115,7 +117,7 @@ export default function QrModal({
     const anchor = document.createElement("a");
 
     anchor.href = objectUrl;
-    anchor.download = `${birthday ? "birthday" : "love"}-qr-${slug}.png`;
+    anchor.download = `${kind}-qr-${slug}.png`;
     anchor.click();
 
     setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
@@ -146,7 +148,7 @@ export default function QrModal({
       if (blob) {
         const file = new File(
           [blob],
-          `${birthday ? "birthday" : "love"}-qr-${slug}.png`,
+          `${kind}-qr-${slug}.png`,
           { type: "image/png" }
         );
 
@@ -239,7 +241,7 @@ export default function QrModal({
             text-2xl sm:text-3xl md:text-4xl
             font-bold text-pink-800
           ">
-            Share with QR {birthday ? "🎂" : "💕"}
+            Share with QR {birthday ? "🎂" : flower ? "🌸" : "💕"}
           </h2>
 
           <p className="mt-1 text-sm sm:text-base text-pink-600">
@@ -277,7 +279,7 @@ export default function QrModal({
                 flex items-center justify-center
               ">
                 <span className="animate-float text-5xl">
-                  {birthday ? "🎂" : "💖"}
+                  {birthday ? "🎂" : flower ? "🌸" : "💖"}
                 </span>
               </div>
             )}

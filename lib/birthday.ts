@@ -2,7 +2,7 @@
  * "Birthday letter" template: everything the creator can customise.
  * Stored in surprises.extras.birthday (the lock code, name, hint and letter use the normal columns).
  */
-export type Template = "love" | "birthday";
+export type Template = "love" | "birthday" | "flower";
 
 export const TEMPLATES: Record<Template, { label: string; emoji: string; blurb: string }> = {
   love: { label: "Love Letter", emoji: "💌", blurb: "Lock code, flowers, songs with lyrics and your own letter." },
@@ -11,19 +11,24 @@ export const TEMPLATES: Record<Template, { label: string; emoji: string; blurb: 
     emoji: "🎂",
     blurb: "A birthday journey: letter, scratch card, love meter, photo ATM, cake and gift.",
   },
+  flower: {
+    label: "Flower gift",
+    emoji: "🌸",
+    blurb: "A gift box that rains flowers, a lock, a photo wall and a letter.",
+  },
 };
 
-export const isTemplate = (v: unknown): v is Template => v === "love" || v === "birthday";
+export const isTemplate = (v: unknown): v is Template => v === "love" || v === "birthday" || v === "flower";
 
 /** The template part of a share link. */
-export const TEMPLATE_PATH: Record<Template, string> = { love: "love", birthday: "birthday-wish" };
+export const TEMPLATE_PATH: Record<Template, string> = { love: "love", birthday: "birthday-wish", flower: "flower" };
 
 export const templateFromPath = (seg: string): Template | null =>
-  seg === TEMPLATE_PATH.love ? "love" : seg === TEMPLATE_PATH.birthday ? "birthday" : null;
+  (Object.keys(TEMPLATE_PATH) as Template[]).find((t) => TEMPLATE_PATH[t] === seg) ?? null;
 
 /** Public share link for a surprise: /<username>/<love | birthday-wish>/<name> */
 export const surprisePath = (template: Template | null | undefined, username: string, slug: string) =>
-  `/${username}/${TEMPLATE_PATH[template === "birthday" ? "birthday" : "love"]}/${slug}`;
+  `/${username}/${TEMPLATE_PATH[template && isTemplate(template) ? template : "love"]}/${slug}`;
 
 export interface BirthdayMemory {
   img: string;
