@@ -92,7 +92,7 @@ export default function SongsEditor({ userId, tracks, onTracksChange, single = f
     <div className={`mt-4 space-y-8 ${preview.hasBar ? "pb-32" : ""}`}>
       {preview.element}
 
-      {/* ============ LIBRARY (Default / My Uploads / Saved) ============ */}
+      {/* ============ LIBRARY (Marketplace / My Music / Defaults) ============ */}
       <section>
         <h2 className="text-lg font-bold text-pink-800">📚 Song library</h2>
         <p className="mb-3 text-sm text-pink-600">{single ? "Pick the birthday song from any of the three lists (only one song is used)." : "Choose the songs for this person from any of the three lists."}</p>

@@ -6,12 +6,13 @@ import { config } from "@/data/config";
 import { parseLyrics } from "@/lib/extras";
 import { createClient } from "@/lib/supabase/client";
 import { LibrarySong, dbMessage, rowToSong, uploadAudioFile, uploadCoverFile } from "@/lib/songs";
-import MarketplaceModal from "./MarketplaceModal";
+import MarketplacePanel from "./MarketplacePanel";
 import SongForm, { SongFormValues } from "./SongForm";
 import AsyncButton from "./AsyncButton";
 import { MINI, MINI_ON, PlayBtn, Preview } from "./song-ui";
 
-type Tab = "default" | "mine" | "saved";
+type Tab = "market" | "music" | "default";
+type Sub = "mine" | "saved";
 
 interface Props {
   userId: string;
@@ -44,7 +45,8 @@ async function withDefaultLyrics(s: LibrarySong): Promise<LibrarySong> {
 
 export default function SongLibrary({ userId, preview, addedIds, onAdd, single = false }: Props) {
   const supabase = useMemo(() => createClient(), []);
-  const [tab, setTab] = useState<Tab>("default");
+  const [tab, setTab] = useState<Tab>("market");
+  const [sub, setSub] = useState<Sub>("mine");
   const [mine, setMine] = useState<LibrarySong[]>([]);
   const [saved, setSaved] = useState<LibrarySong[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,6 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd, single =
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState("");
-  const [market, setMarket] = useState(false);
 
   const loadSaved = useCallback(async () => {
     const { data, error } = await supabase.from("saved_songs").select("*").eq("user_id", userId).order("created_at", { ascending: false });
@@ -74,6 +75,13 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd, single =
 
   const switchTab = (t: Tab) => {
     setTab(t);
+    setEditing(null);
+    setShowUpload(false);
+    setFormError("");
+  };
+
+  const switchSub = (t: Sub) => {
+    setSub(t);
     setEditing(null);
     setShowUpload(false);
     setFormError("");
@@ -248,17 +256,87 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd, single =
 
   const allDefaultsAdded = DEFAULT_SONGS.every((s) => addedIds.has(s.id));
 
+  const subBtn = (t: Sub, label: string, count: number) => (
+    <button
+      type="button"
+      onClick={() => switchSub(t)}
+      className={`flex-1 rounded-full px-3 py-1.5 text-xs font-semibold cursor-pointer transition ${
+        sub === t ? "bg-pink-100 text-pink-800 ring-1 ring-pink-300" : "text-pink-600 hover:bg-pink-50"
+      }`}
+    >
+      {label} <span className="opacity-70">({count})</span>
+    </button>
+  );
+
   return (
     <div>
       <div className="flex gap-1 rounded-full border border-pink-200 bg-white/80 p-1">
-        {tabBtn("default", "1. Default", DEFAULT_SONGS.length)}
-        {tabBtn("mine", "2. My Uploads", mine.length)}
-        {tabBtn("saved", "3. Saved", saved.length)}
+        {tabBtn("market", "🛍️ Marketplace")}
+        {tabBtn("music", "My Music", mine.length + saved.length)}
+        {tabBtn("default", "Defaults", DEFAULT_SONGS.length)}
       </div>
 
-      {loadError && tab !== "default" && <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-600">{loadError}</p>}
+      {loadError && tab === "music" && <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-600">{loadError}</p>}
 
-      {/* ---------- 1. DEFAULT ---------- */}
+      {/* ---------- 1. MARKETPLACE (search + shared songs) ---------- */}
+      {tab === "market" && <MarketplacePanel preview={preview} onSaved={loadSaved} onAdd={onAdd} addedIds={addedIds} single={single} />}
+
+      {/* ---------- 2. MY MUSIC (uploaded + saved) ---------- */}
+      {tab === "music" && (
+        <div className="mt-3">
+          <div className="flex gap-1 rounded-full border border-pink-100 bg-white/70 p-1">
+            {subBtn("mine", "Uploaded", mine.length)}
+            {subBtn("saved", "Saved", saved.length)}
+          </div>
+
+          {sub === "mine" && (
+            <div className="mt-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-xs text-pink-600">Upload a song once, then reuse it for any person.</p>
+                <button
+                  type="button"
+                  className={MINI}
+                  onClick={() => {
+                    setFormError("");
+                    setShowUpload((v) => !v);
+                  }}
+                >
+                  <Upload className="h-3.5 w-3.5" /> {showUpload ? "Close" : "Upload song"}
+                </button>
+              </div>
+
+              {showUpload && (
+                <div className="mb-3">
+                  <SongForm mode="upload" preview={preview} allowShare busy={busy} error={formError} onSubmit={createSong} onCancel={() => setShowUpload(false)} />
+                </div>
+              )}
+
+              {loading ? (
+                <p className="py-6 text-center text-sm text-pink-400">Loading…</p>
+              ) : mine.length ? (
+                <ul className="space-y-2">{mine.map((s) => renderRow(s, "songs"))}</ul>
+              ) : (
+                !showUpload && <p className="py-6 text-center text-sm text-pink-500">No uploads yet. Tap “Upload song” to add your first one 🎶</p>
+              )}
+            </div>
+          )}
+
+          {sub === "saved" && (
+            <div className="mt-3">
+              <p className="mb-2 text-xs text-pink-600">Songs you saved from the Marketplace. You can edit them freely.</p>
+              {loading ? (
+                <p className="py-6 text-center text-sm text-pink-400">Loading…</p>
+              ) : saved.length ? (
+                <ul className="space-y-2">{saved.map((s) => renderRow(s, "saved_songs"))}</ul>
+              ) : (
+                <p className="py-6 text-center text-sm text-pink-500">Nothing saved yet. Open the Marketplace tab to find songs from other users 💕</p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ---------- 3. DEFAULTS (last) ---------- */}
       {tab === "default" && (
         <div className="mt-3">
           <div className="mb-2 flex items-center justify-between gap-2">
@@ -269,70 +347,9 @@ export default function SongLibrary({ userId, preview, addedIds, onAdd, single =
               </AsyncButton>
             )}
           </div>
-          <ul className="space-y-2">
-            {DEFAULT_SONGS.map((s) => renderRow(s))}
-          </ul>
+          <ul className="space-y-2">{DEFAULT_SONGS.map((s) => renderRow(s))}</ul>
         </div>
       )}
-
-      {/* ---------- 2. MY UPLOADS ---------- */}
-      {tab === "mine" && (
-        <div className="mt-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-xs text-pink-600">Upload a song once, then reuse it for any person.</p>
-            <button
-              type="button"
-              className={MINI}
-              onClick={() => {
-                setFormError("");
-                setShowUpload((v) => !v);
-              }}
-            >
-              <Upload className="h-3.5 w-3.5" /> {showUpload ? "Close" : "Upload song"}
-            </button>
-          </div>
-
-          {showUpload && (
-            <div className="mb-3">
-              <SongForm mode="upload" preview={preview} allowShare busy={busy} error={formError} onSubmit={createSong} onCancel={() => setShowUpload(false)} />
-            </div>
-          )}
-
-          {loading ? (
-            <p className="py-6 text-center text-sm text-pink-400">Loading…</p>
-          ) : mine.length ? (
-            <ul className="space-y-2">
-              {mine.map((s) => renderRow(s, "songs"))}
-            </ul>
-          ) : (
-            !showUpload && <p className="py-6 text-center text-sm text-pink-500">No uploads yet. Tap “Upload song” to add your first one 🎶</p>
-          )}
-        </div>
-      )}
-
-      {/* ---------- 3. SAVED ---------- */}
-      {tab === "saved" && (
-        <div className="mt-3">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <p className="text-xs text-pink-600">Songs you saved from other users. You can edit them freely.</p>
-            <button type="button" className={`${MINI} !bg-pink-500 !text-white !border-pink-500`} onClick={() => setMarket(true)}>
-              🛍️ Marketplace
-            </button>
-          </div>
-
-          {loading ? (
-            <p className="py-6 text-center text-sm text-pink-400">Loading…</p>
-          ) : saved.length ? (
-            <ul className="space-y-2">
-              {saved.map((s) => renderRow(s, "saved_songs"))}
-            </ul>
-          ) : (
-            <p className="py-6 text-center text-sm text-pink-500">Nothing saved yet. Open the Marketplace to find songs from other users 💕</p>
-          )}
-        </div>
-      )}
-
-      {market && <MarketplaceModal preview={preview} onClose={() => setMarket(false)} onSaved={loadSaved} />}
     </div>
   );
 }
